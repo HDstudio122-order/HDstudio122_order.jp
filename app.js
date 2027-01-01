@@ -1,9 +1,4 @@
-// 1. CẤU HÌNH TỶ GIÁ (Giá gốc nhập bằng VND)
-const RATES = {
-  VND: { rate: 1, symbol: "₫", label: "1₫ = 1₫" },
-  JPY: { rate: 170, symbol: "¥", label: "1¥ ≈ 170₫" },
-  USD: { rate: 25500, symbol: "$", label: "1$ ≈ 25.500₫" }
-};
+
 
 // 2. DANH SÁCH SẢN PHẨM (Thêm mẫu mới bằng cách copy 1 khối {...})
 const PRODUCTS = [
@@ -11,7 +6,7 @@ const PRODUCTS = [
     id: 1,
     code: "403233",
     name: "Áo Phao Lông Vũ Moncler 403233",
-    priceVND: 2450000,
+    price: 11000万円,
     image: "1798819654260.jpg", // Tên file ảnh đặt cùng thư mục trên GitHub
     colors: ["Đen", "Trắng kem"],
     sizes: ["Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"],
@@ -22,7 +17,7 @@ const PRODUCTS = [
     id: 2,
     code: "HD-002",
     name: "Áo Khoác Gió Tối Giản Form Rộng",
-    priceVND: 890000,
+    price: 8900円,
     image: "https://placehold.co",
     colors: ["Đen", "Xám chì"],
     sizes: ["M", "L", "XL"],
