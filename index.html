@@ -6,183 +6,148 @@
 <title>HDSTUDIO122 ORDER®</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:#fff;color:#111}
-a{text-decoration:none;color:inherit}
+body{background:#f5f5f5;color:#111;display:flex;justify-content:center}
+.app{width:100%;max-width:500px;background:#fff;min-height:100vh;padding-bottom:65px;position:relative}
 
-/* Header chuẩn tối giản */
-header{border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:50}
-.nav{max-width:1200px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.nav-left,.nav-right{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:500}
-.brand{font-size:18px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
-.brand sup{font-size:10px}
-.cur-btn{border:1px solid #ddd;background:#fff;padding:4px 8px;border-radius:4px;font-size:12px;cursor:pointer;font-weight:600}
-.cur-btn.on{background:#111;color:#fff;border-color:#111}
-.btn-admin{background:#111;color:#fff;border:none;padding:6px 12px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer}
+/* Header Cover */
+.cover{background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.7)),url('https://unsplash.com') center/cover;color:#fff;text-align:center;padding:34px 16px 20px;position:relative}
+.top-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between}
+.pill-btn{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 11px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer}
+.add-btn{background:#07c160;border:none;color:#fff;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer}
+.av{width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;font-weight:900;font-size:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.vip{background:#d4a359;color:#fff;font-size:10px;padding:2px 5px;border-radius:4px}
+.stats{display:flex;justify-content:center;gap:48px;margin-top:14px}
 
-/* Thanh tìm kiếm & Bộ lọc */
-.s-wrap{max-width:1200px;margin:16px auto;padding:0 16px;display:flex;gap:8px}
-.s-inp{flex:1;padding:10px 14px;border:1px solid #e5e5e5;border-radius:6px;font-size:14px;outline:none}
-.s-clr{padding:0 14px;background:#f5f5f5;border:1px solid #e5e5e5;border-radius:6px;font-size:13px;cursor:pointer}
+/* Tag & Tabs */
+.tag-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 4px}
+.dash-tag{border:1px dashed #ff9c6e;color:#fa541c;background:#fff2e8;font-size:10px;padding:2px 6px;border-radius:3px;display:inline-block}
+.tabs{display:flex;border-bottom:1px solid #eee;margin-top:4px}
+.tab{flex:1;text-align:center;padding:10px 0;font-size:14px;color:#666;cursor:pointer;position:relative}
+.tab.on{color:#07c160;font-weight:700}
+.tab.on::after{content:"";position:absolute;bottom:0;left:32%;right:32%;height:2px;background:#07c160}
 
-/* Khu vực sản phẩm */
-.sec{max-width:1200px;margin:20px auto;padding:0 16px 40px}
-.sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.sec-hd h2{font-size:18px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+/* Tìm kiếm */
+.s-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f5f5f5}
+.s-box{flex:1;background:#f5f5f5;border-radius:20px;display:flex;align-items:center;padding:7px 12px}
+.s-box input{border:none;background:transparent;width:100%;font-size:13px;outline:none;margin-left:6px}
 
-.card{border:1px solid #f0f0f0;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;background:#fff}
-.card:hover{box-shadow:0 6px 16px rgba(0,0,0,.06)}
-.c-img{aspect-ratio:1/1;background:#f8f8f8;cursor:pointer;overflow:hidden;position:relative}
-.c-img img{width:100%;height:100%;object-fit:cover;display:block}
-.c-tag{position:absolute;top:8px;left:8px;background:#111;color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px}
-.c-body{padding:12px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
-.c-name{font-size:14px;font-weight:600;margin-bottom:6px;cursor:pointer;line-height:1.35}
-.c-price{font-size:15px;font-weight:700;margin-bottom:10px}
-.c-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.btn-sm{padding:8px;border-radius:5px;font-size:12px;font-weight:600;text-align:center;cursor:pointer;border:1px solid #111}
-.btn-dark{background:#111;color:#fff}
-.btn-light{background:#fff;color:#111}
+/* CHẾ ĐỘ 1: DANH SÁCH CHI TIẾT (Giống ảnh 2) */
+.feed-sec{padding:12px}
+.day-hd{font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:4px}
+.f-item{display:flex;gap:12px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #f2f2f2}
+.f-thumb{width:96px;height:96px;border-radius:4px;overflow:hidden;flex-shrink:0;background:#eee;cursor:pointer;position:relative}
+.f-thumb img{width:100%;height:100%;object-fit:cover}
+.f-info{flex:1;min-width:0}
+.f-code{font-size:15px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.f-price{color:#ff4d4f;font-size:17px;font-weight:700;margin:3px 0}
+.f-act-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.f-links{display:flex;gap:12px;font-size:12px;color:#576b95;cursor:pointer}
+.f-btns{display:flex;align-items:center;gap:10px}
+.ic-cart{color:#07c160;font-size:18px;cursor:pointer;background:none;border:none}
+.btn-share{border:1px solid #07c160;color:#07c160;background:#fff;padding:3px 12px;border-radius:14px;font-size:12px;text-decoration:none}
+.f-attr{margin-top:8px;font-size:12px;color:#576b95;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.attr-box{display:none;background:#f8f9fa;padding:8px;border-radius:6px;margin-top:6px;font-size:12px;color:#444;line-height:1.5}
+.attr-box.on{display:block}
 
-/* Drawer & Modal */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:100}
-.ov.on{display:block}
-.drawer{position:fixed;top:0;right:0;width:100%;max-width:380px;height:100%;background:#fff;padding:20px;display:none;flex-direction:column;z-index:101}
-.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:440px;background:#fff;border-radius:12px;padding:20px;z-index:101;display:none;max-height:90vh;overflow-y:auto}
-.fi{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:6px;margin:4px 0 10px;font-size:13px}
-.chip{display:inline-block;padding:6px 12px;border:1px solid #ddd;border-radius:4px;margin:4px 6px 4px 0;cursor:pointer;font-size:12px;font-weight:600}
+/* CHẾ ĐỘ 2: LƯỚI 4 CỘT (Giống ảnh 1) */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}
+.cell{position:relative;aspect-ratio:1/1;background:#eee;cursor:pointer;overflow:hidden}
+.cell img{width:100%;height:100%;object-fit:cover}
+.cnt-lbl{position:absolute;bottom:4px;left:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.g-cart{position:absolute;bottom:4px;right:4px;width:24px;height:24px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+
+/* Giỏ hàng nổi & Thanh đáy */
+.f-cart{position:fixed;bottom:62px;right:16px;width:46px;height:46px;background:#fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;z-index:20;cursor:pointer}
+.bdg{position:absolute;top:-2px;right:-2px;background:#ff4d4f;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.b-nav{position:fixed;bottom:0;width:100%;max-width:500px;height:50px;background:#fff;border-top:1px solid #eee;display:flex;z-index:20}
+.b-nav div,.b-nav a{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;color:#222;text-decoration:none;border-right:1px solid #f0f0f0;cursor:pointer}
+
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;justify-content:center;align-items:flex-end;z-index:100}
+.ov.on{display:flex}
+.sh{width:100%;max-width:500px;background:#fff;border-radius:16px 16px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
+.fi{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;margin:4px 0 10px;font-size:13px}
+.chip{display:inline-block;padding:5px 12px;border:1px solid #ddd;border-radius:6px;margin:4px 6px 4px 0;font-size:12px;font-weight:600;cursor:pointer}
 .chip.on{background:#111;color:#fff;border-color:#111}
-.qty-box{display:inline-flex;align-items:center;border:1px solid #ddd;border-radius:4px;overflow:hidden}
-.qty-btn{width:30px;height:28px;border:none;background:#f5f5f5;font-weight:700;cursor:pointer}
-.qty-val{width:36px;text-align:center;font-size:13px;font-weight:700}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f5f5f5}
+.qc{display:flex;align-items:center;background:#f5f5f5;border-radius:4px}
+.qb{width:30px;height:28px;border:none;background:none;font-size:16px;cursor:pointer}
+.qi{width:36px;height:28px;border:none;background:#fff;text-align:center;font-weight:700}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{padding:12px;border-radius:8px;border:none;font-weight:700;color:#fff;text-align:center;text-decoration:none;display:block;width:100%;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="nav">
-    <div class="nav-left">
-      <a href="#products">Sản phẩm</a>
-      <a href="#" onclick="alert('HDSTUDIO122 ORDER®\nChuyên nhận order sỉ lẻ hàng Quảng Châu & Nhật Bản.\nHỗ trợ ship toàn Nhật Bản & Việt Nam.')">Giới thiệu</a>
-      <a href="#" onclick="alert('Tỷ giá quy đổi hiện tại:\n1 JPY (¥) = 175 VND\n1 USD ($) = 152 JPY')">Tỷ giá</a>
+<div class="app">
+  <div class="cover">
+    <div class="top-bar">
+      <button class="pill-btn" id="curBtn" onclick="togCur()">Tiền tệ: ¥ JPY</button>
+      <button class="add-btn" onclick="openM('mAdd')">+ Đăng mẫu</button>
     </div>
-    <div class="brand">HDSTUDIO122 ORDER<sup>®</sup></div>
-    <div class="nav-right">
-      <div>
-        <button class="cur-btn on" onclick="setCur('JPY',this)">¥ JPY</button>
-        <button class="cur-btn" onclick="setCur('VND',this)">₫ VND</button>
-        <button class="cur-btn" onclick="setCur('USD',this)">$ USD</button>
+    <div class="av">HD122</div>
+    <div style="font-size:18px;font-weight:700">HDSTUDIO122 ORDER® <span class="vip">VIP</span></div>
+    <div style="font-size:12px;opacity:.9;margin-top:5px">Order sỉ lẻ hàng Quảng Châu - Cập nhật mẫu mỗi ngày !!</div>
+    <div class="stats">
+      <div><b style="font-size:18px" id="stNew">197</b><div style="font-size:11px;opacity:.85">Mới lên</div></div>
+      <div><b style="font-size:18px" id="stAll">3420</b><div style="font-size:11px;opacity:.85">Tổng mẫu</div></div>
+    </div>
+  </div>
+
+  <div class="tag-row">
+    <span class="dash-tag">Miễn phí ship từ 1 SP</span>
+    <span style="font-size:12px;color:#fa541c;cursor:pointer" onclick="document.getElementById('q').value='';render()">Tất cả ›</span>
+  </div>
+
+  <!-- 4 Tab chuyển chế độ xem (Ảnh 1 & Ảnh 2) -->
+  <div class="tabs">
+    <div class="tab" onclick="setMode('grid',this)">Tất cả</div>
+    <div class="tab on" onclick="setMode('feed',this)">Mới lên</div>
+    <div class="tab" onclick="setMode('grid',this)">Video</div>
+    <div class="tab" onclick="setMode('grid',this)">Album ảnh</div>
+  </div>
+
+  <div class="s-row">
+    <div class="s-box"><span>🔍</span><input id="q" placeholder="Tìm mã hàng (VD: V2309)..." onkeyup="render()"></div>
+    <span style="font-size:13px;color:#333;cursor:pointer" onclick="render()">Lọc</span>
+  </div>
+
+  <!-- Vùng hiển thị sản phẩm -->
+  <div id="viewArea"></div>
+
+  <!-- Giỏ hàng nổi -->
+  <div class="f-cart" onclick="openCart()">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="#222"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+    <span class="bdg" id="bdg">0</span>
+  </div>
+
+  <div class="b-nav">
+    <div onclick="document.getElementById('q').focus()">Danh mục</div>
+    <a href="https://line.me" target="_blank">Liên hệ Shop</a>
+    <div onclick="navigator.clipboard.writeText(location.href);alert('Đã copy link Album!')">Chia sẻ hàng loạt</div>
+  </div>
+</div>
+
+<!-- 1. Modal Chọn Màu, Size & Link Gốc -->
+<div class="ov" id="mPick" onclick="if(event.target===this)closeM()">
+  <div class="sh">
+    <div style="display:flex;gap:12px;padding-bottom:10px;border-bottom:1px solid #eee">
+      <img id="pImg" style="width:72px;height:72px;object-fit:cover;border-radius:6px">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between">
+          <b id="pPr" style="color:#ff4d4f;font-size:21px"></b>
+          <span onclick="closeM()" style="font-size:18px;color:#999;cursor:pointer">✕</span>
+        </div>
+        <div id="pNm" style="font-size:13px;color:#444;margin-top:2px"></div>
+        <button onclick="delIt()" style="margin-top:5px;font-size:11px;color:#ff4d4f;background:#fff1f0;border:none;padding:3px 8px;border-radius:4px;cursor:pointer">Xóa mẫu này</button>
       </div>
-      <a href="#" onclick="openCart()">Giỏ hàng (<span id="c-cnt">0</span>)</a>
-      <button class="btn-admin" onclick="openM('mAdd')">+ Đăng mẫu</button>
     </div>
-  </div>
-</header>
 
-<div class="s-wrap">
-  <input id="q" class="s-inp" placeholder="Tìm kiếm tên sản phẩm, mã hàng..." onkeyup="draw()">
-  <button class="s-clr" onclick="document.getElementById('q').value='';draw()">Xóa tìm kiếm</button>
-</div>
-
-<section class="sec" id="products">
-  <div class="sec-hd">
-    <h2>Mới về</h2>
-    <span id="status" style="font-size:12px;color:#666">Sẵn sàng</span>
-  </div>
-  <div class="grid" id="grid"></div>
-</section>
-
-<div class="ov" id="ov" onclick="closeAll()"></div>
-
-<!-- Drawer Giỏ hàng -->
-<div class="drawer" id="dCart">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #eee">
-    <h3>Giỏ hàng</h3>
-    <button onclick="closeAll()" style="background:none;border:none;font-size:14px;cursor:pointer">Đóng ✕</button>
-  </div>
-  <div id="c-list" style="flex:1;overflow-y:auto;padding:12px 0"></div>
-  <div style="border-top:1px solid #eee;padding-top:14px">
-    <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px">
-      <span>Tổng cộng:</span><span id="c-tot">¥0</span>
+    <div style="margin-top:10px">
+      <div style="font-size:12px;font-weight:700;color:#555">Chọn màu sắc:</div>
+      <div id="pCols"></div>
     </div>
-    <button class="btn-sm btn-dark" style="width:100%;padding:12px" onclick="checkout()">COPY ĐƠN & CHỐT QUA TIN NHẮN</button>
-  </div>
-</div>
 
-<!-- Modal Chọn Màu, Size & Số lượng -->
-<div class="modal" id="mPick">
-  <div style="display:flex;gap:12px;margin-bottom:14px">
-    <img id="pImg" style="width:84px;height:84px;object-fit:cover;border-radius:6px">
-    <div style="flex:1">
-      <div style="display:flex;justify-content:space-between">
-        <h4 id="pName"></h4>
-        <span onclick="closeAll()" style="cursor:pointer;color:#999">✕</span>
-      </div>
-      <div id="pPrice" style="font-weight:700;margin:6px 0"></div>
-      <button id="btnDel" onclick="delLocal()" style="display:none;font-size:11px;color:red;border:none;background:#fee;padding:3px 8px;border-radius:4px;cursor:pointer">Xóa mẫu này</button>
-    </div>
-  </div>
-  <div style="margin-bottom:10px">
-    <div style="font-size:12px;font-weight:700;margin-bottom:4px">Màu sắc:</div>
-    <div id="pCols"></div>
-  </div>
-  <div style="margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;margin-bottom:4px">Kích thước:</div>
-    <div id="pSizes"></div>
-  </div>
-  <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
-    <span style="font-size:12px;font-weight:700">Số lượng:</span>
-    <div class="qty-box">
-      <button class="qty-btn" onclick="chgQty(-1)">-</button>
-      <span class="qty-val" id="pQty">1</span>
-      <button class="qty-btn" onclick="chgQty(1)">+</button>
-    </div>
-  </div>
-  <div class="c-btns">
-    <a id="pLink" href="#" target="_blank" class="btn-sm btn-light">Xem Link Gốc</a>
-    <button class="btn-sm btn-dark" onclick="addCart()">Thêm vào giỏ</button>
-  </div>
-</div>
+    <div id="pSzs" style="margin-top:6px"></div>
 
-<!-- Modal Đăng mẫu nhanh trên máy -->
-<div class="modal" id="mAdd">
-  <div style="display:flex;justify-content:space-between;margin-bottom:10px">
-    <h3>Đăng bán sản phẩm mới</h3>
-    <span onclick="closeAll()" style="cursor:pointer;color:#999">✕</span>
-  </div>
-  <input type="file" accept="image/*" class="fi" onchange="readImg(event)">
-  <input id="aImg" class="fi" placeholder="Hoặc dán link ảnh https://...">
-  <input id="aName" class="fi" placeholder="Tên & Mã sản phẩm (VD: Áo Khoác P380)">
-  <input id="aPrice" type="number" class="fi" placeholder="Giá bán tính theo Yên Nhật ¥ (VD: 3800)">
-  <input id="aLink" class="fi" placeholder="Link nguồn hàng (WeCatalog / Taobao / 1688...)">
-  <input id="aCols" class="fi" value="Đen, Trắng, Xám" placeholder="Màu sắc (cách nhau dấu phẩy)">
-  <input id="aSizes" class="fi" value="S, M, L, XL" placeholder="Kích thước (cách nhau dấu phẩy)">
-  <button class="btn-sm btn-dark" style="width:100%;padding:12px" onclick="saveLocal()">ĐĂNG BÁN NGAY</button>
-</div>
-
-<script>
-// ================= CẤU HÌNH SHOP CỦA BẠN =================
-// 1. Dán link CSV từ Google Sheets vào đây (để trống "" nếu chưa tạo Sheets):
-const SHEET_CSV_URL = "";
-
-// 2. Dán link LINE hoặc Zalo chốt đơn của bạn vào đây:
-const CONTACT_LINK = "https://line.me";
-
-// 3. Tỷ giá quy đổi từ Yên Nhật (JPY):
-const RATE = { JPY: 1, VND: 175, USD: 0.0066 };
-const SYM = { JPY: "¥", VND: "₫", USD: "$" };
-// =========================================================
-
-let cur = "JPY", b64 = "", active = null, selCol = "", selSz = "", selQty = 1, cart = [];
-let localDB = JSON.parse(localStorage.getItem("hd122_local")) || [];
-let sheetDB = [];
-
-// Mẫu mặc định ban đầu khi chưa có dữ liệu
-const sampleDB = [
-  {id:"s1", isLocal:false, name:"Quần Jean Wash Rách - Mã J110", priceJPY:2800, img:"https://unsplash.com", link:"https://wecatalog.cn", cols:["Xanh nhạt","Đen wash"], sizes:["28","30","32","34"]},
-  {id:"s2", isLocal:false, name:"Áo Khoác Phao Lông Vũ - Mã P380", priceJPY:6500, img:"https://unsplash.com", link:"https://wecatalog.cn", cols:["Đen","Xanh rêu","Kem"], sizes:["M","L","XL","2XL"]}
-];
-
-async function init() {
-  if (SHEET_CSV_URL.startsWith("http")) {
-    try {
+    <div style="text-align:right;margin-top:10px;font-size:13px">
