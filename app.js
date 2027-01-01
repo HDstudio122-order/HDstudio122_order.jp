@@ -5,7 +5,7 @@ var PRODUCTS = new Array(
   {
     id: "sp1",
     name: "Áo Phao Lông Vũ Viền Khóa 3 Màu (403233)",
-    priceRMB: 400,
+    priceRMB: 500,
     colors: new Array("Xanh Navy", "Trắng Kem", "Đen Bóng"),
     sizes: new Array("Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"),
     desc: "• Vải bóng Longue Saison, mũ tháo rời.\n• Ngực/Dài: S1(108/64) S2(112/66) S3(116/68) S4(120/70) S5(124/72) S6(128/74)",
@@ -13,14 +13,7 @@ var PRODUCTS = new Array(
     image: "1798819654260.jpg"
   },
   {
-    id: "sp2",
-    name: "moncler lông vũ)",
-    priceRMB: 400,
-    colors: new Array("Đen", "Trắng"),
-    sizes: new Array("S", "M", "L"),
-    desc: "• Mô tả chi tiết sản phẩm số 2.",
-    link: "https://wecatalog.cn",
-    image: "1798819654560.jpg"
+    
   }
 );
 
