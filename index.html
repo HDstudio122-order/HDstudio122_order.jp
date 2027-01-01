@@ -1,1 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HDSTUDIO122 ORDER®</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:#f2f2f2;color:#111;display:flex;justify-content:center}
+.app{width:100%;max-width:500px;background:#fff;min-height:100vh;padding-bottom:65px;position:relative}
+.cover{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.75)),#1f2937;color:#fff;text-align:center;padding:34px 16px 20px;position:relative}
+.top-bar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between}
+.cur-btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;padding:5px 10px;border-radius:16px;font-size:12px;font-weight:700}
+.add-btn{background:#07c160;color:#fff;border:none;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:700}
+.av{width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;font-weight:900;font-size:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.vip{background:#d4a359;color:#fff;font-size:10px;padding:2px 5px;border-radius:4px}
+.stats{display:flex;justify-content:center;gap:48px;margin-top:14px}
+.tabs{display:flex;border-bottom:1px solid #eee}
+.tab{flex:1;text-align:center;padding:10px 0;font-size:13px;color:#666}
+.tab.on{color:#07c160;font-weight:700;border-bottom:2px solid #07c160}
+.s-wrap{padding:10px 12px;display:flex;gap:8px}
+.s-inp{flex:1;background:#f5f5f5;border:none;padding:8px 14px;border-radius:20px;font-size:13px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:0 3px}
+.cell{position:relative;aspect-ratio:1/1;background:#eee;overflow:hidden}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.g-cart{position:absolute;bottom:4px;right:4px;width:24px;height:24px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.f-cart{position:fixed;bottom:62px;right:16px;width:46px;height:46px;background:#fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;z-index:20}
+.bdg{position:absolute;top:-2px;right:-2px;background:#ff4d4f;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.b-nav{position:fixed;bottom:0;width:100%;max-width:500px;height:50px;background:#fff;border-top:1px solid #eee;display:flex;z-index:20}
+.b-nav a,.b-nav div{flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;color:#222;text-decoration:none;border-right:1px solid #f0f0f0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;justify-content:center;align-items:flex-end;z-index:100}
+.ov.on{display:flex}
+.sh{width:100%;max-width:500px;background:#fff;border-radius:16px 16px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
+.fi{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;margin:4px 0 10px;font-size:13px}
+.chip{display:inline-block;padding:6px 12px;border:1px solid #ddd;border-radius:6px;margin:4px 6px 4px 0;font-size:12px;font-weight:600}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f5f5f5}
+.qc{display:flex;align-items:center;background:#f5f5f5;border-radius:4px}
+.qb{width:30px;height:28px;border:none;background:none;font-size:16px}
+.qi{width:36px;height:28px;border:none;background:#fff;text-align:center;font-weight:700}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{padding:12px;border-radius:8px;border:none;font-weight:700;color:#fff;text-align:center;text-decoration:none;display:block;width:100%;font-size:14px}
+</style>
+</head>
+<body>
 
+<div class="app">
+  <div class="cover">
+    <div class="top-bar">
+      <button class="cur-btn" id="curBtn" onclick="togCur()">¥ JPY</button>
+      <button class="add-btn" onclick="openM('mAdd')">+ Đăng bán</button>
+    </div>
+    <div class="av">HD122</div>
+    <div style="font-size:17px;font-weight:700">HDSTUDIO122 ORDER® <span class="vip">VIP</span></div>
+    <div style="font-size:12px;opacity:.85;margin-top:4px">Nhận order sỉ lẻ hàng Quảng Châu & Nhật Bản</div>
+    <div class="stats">
+      <div><b style="font-size:17px" id="stAll">0</b><div style="font-size:11px;opacity:.8">Tổng mẫu</div></div>
+      <div><b style="font-size:17px">24/7</b><div style="font-size:11px;opacity:.8">Cập nhật</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on">Tất cả</div>
+    <div class="tab">Mới lên</div>
+    <div class="tab">Album ảnh</div>
+  </div>
+
+  <div class="s-wrap">
+    <input id="q" class="s-inp" placeholder="Tìm mã hàng hoặc tên sản phẩm..." onkeyup="draw()">
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="f-cart" onclick="openCart()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+    <span class="bdg" id="bdg">0</span>
+  </div>
+
+  <div class="b-nav">
+    <div onclick="document.getElementById('q').focus()">Danh mục</div>
+    <a href="https://zalo.me" target="_blank">Liên hệ Shop</a>
+    <div onclick="navigator.clipboard.writeText(location.href);alert('Đã copy link web!')">Chia sẻ</div>
+  </div>
+</div>
+
+<!-- 1. Bảng Chọn Màu, Size & Link Gốc -->
+<div class="ov" id="mPick" onclick="if(event.target===this)closeM()">
+  <div class="sh">
+    <div style="display:flex;gap:12px;padding-bottom:10px;border-bottom:1px solid #eee">
+      <img id="pImg" style="width:72px;height:72px;object-fit:cover;border-radius:8px">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between">
+          <b id="pPr" style="color:#ff4d4f;font-size:20px"></b>
+          <span onclick="closeM()" style="font-size:18px;color:#999">✕</span>
+        </div>
+        <div id="pNm" style="font-size:13px;color:#444;margin-top:2px"></div>
+        <button onclick="delIt()" style="margin-top:5px;font-size:11px;color:#ff4d4f;background:#fff1f0;border:none;padding:3px 8px;border-radius:4px">Xóa mẫu</button>
+      </div>
+    </div>
+
+    <div style="margin-top:10px">
+      <div style="font-size:12px;font-weight:700;color:#555">Chọn màu sắc:</div>
+      <div id="pCols"></div>
+    </div>
+
+    <div id="pSzs" style="margin-top:6px"></div>
+
+    <div style="text-align:right;margin-top:10px;font-size:13px">
+      Tổng <b id="tQ" style="color:#ff4d4f">0</b> cái &nbsp; <b id="tS" style="color:#ff4d4f;font-size:16px">¥0</b>
+    </div>
+
+    <div class="btns">
+      <a id="pLk" href="#" target="_blank" class="btn" style="background:#ffbe55">Mở Link Hàng</a>
+      <button onclick="addCart()" class="btn" style="background:#ff7875">Thêm Vào Giỏ</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Form Đăng Bán Sản Phẩm Mới -->
+<div class="ov" id="mAdd" onclick="if(event.target===this)closeM()">
+  <div class="sh">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <b>Đăng bán sản phẩm mới</b><span onclick="closeM()" style="color:#999">✕</span>
+    </div>
+    <input type="file" accept="image/*" class="fi" onchange="readImg(event)">
+    <input id="aImg" class="fi" placeholder="Hoặc dán link ảnh https://...">
+    <input id="aNm" class="fi" placeholder="Tên & Mã sản phẩm (VD: Áo Khoác P380)">
+    <input id="aPr" type="number" class="fi" placeholder="Giá tiền ¥ (VD: 3800)">
+    <input id="aLk" class="fi" placeholder="Link sản phẩm gốc (WeCatalog / Taobao / 1688)">
+    <input id="aCol" class="fi" value="Đen, Trắng, Xám" placeholder="Màu sắc (cách nhau dấu phẩy)">
+    <input id="aSz" class="fi" value="S, M, L, XL" placeholder="Kích thước (cách nhau dấu phẩy)">
+    <button class="btn" style="background:#07c160" onclick="saveIt()">ĐĂNG BÁN NGAY</button>
+  </div>
+</div>
+
+<!-- 3. Giỏ Hàng -->
+<div class="ov" id="mCart" onclick="if(event.target===this)closeM()">
+  <div class="sh">
+    <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #eee">
+      <b>Giỏ hàng đã chọn</b><span onclick="closeM()" style="color:#999">✕</span>
+    </div>
+    <div id="cList" style="max-height:50vh;overflow-y:auto"></div>
+    <div style="text-align:right;margin:12px 0;font-weight:700">Tổng: <span id="cTot" style="color:#ff4d4f">¥0</span></div>
+    <button class="btn" style="background:#07c160" onclick="checkout()">COPY ĐƠN & GỬI ZALO</button>
+  </div>
+</div>
+
+<script>
+const ZALO = "https://zalo.me"; // Thay link Zalo của bạn tại đây
+const RATE = 175; // 1 JPY = 175 VND
+let cur = "JPY", b64 = "", item = null, selCol = "", cart = [];
+
+let db = JSON.parse(localStorage.getItem("hd122_v3")) || [
+  {id:1, nm:"Quần Jean Wash Rách - Mã J110", pr:2800, img:"https://unsplash.com", lk:"https://wecatalog.cn", col:["Xanh nhạt","Đen wash"], sz:["28","30","32","34"]},
+  {id:2, nm:"Áo Khoác Phao Lông Vũ - Mã P380", pr:6500, img:"https://unsplash.com", lk:"https://wecatalog.cn", col:["Đen","Xanh rêu","Trắng kem"], sz:["M","L","XL","2XL"]}
+];
+
+function fmt(j){ return cur==="JPY" ? "¥"+j.toLocaleString() : Math.round(j*RATE).toLocaleString("vi-VN")+"₫"; }
+function togCur(){ cur = cur==="JPY"?"VND":"JPY"; document.getElementById("curBtn").innerText = cur==="JPY"?"¥ JPY":"₫ VND"; draw(); }
+function openM(id){ closeM(); document.getElementById(id).classList.add("on"); }
