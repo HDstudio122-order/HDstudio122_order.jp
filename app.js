@@ -20,7 +20,7 @@ var PRODUCTS = new Array(
     sizes: new Array("S", "M", "L"),
     desc: "• Mô tả chi tiết sản phẩm số 2.",
     link: "https://wecatalog.cn",
-    image: ".jpg"
+    image: "1798819654560.jpg"
   }
 );
 
