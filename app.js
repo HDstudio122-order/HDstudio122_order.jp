@@ -12,7 +12,7 @@ var PRODUCTS = new Array(
     link: "https://wecatalog.cn",
     image: "1798819654260.jpg"
   },
-  {,
+  {
     id: "sp2",
     name: "moncler lông vũ)",
     priceRMB: 400,
