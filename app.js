@@ -1,293 +1,166 @@
+var CONTACT = "https://line.me";
+var RATES = { JPY: 22, VND: 3600, RMB: 1 };
 
-
-// 2. DANH SÁCH SẢN PHẨM (Thêm mẫu mới bằng cách copy 1 khối {...})
-const PRODUCTS = [
+// BẠN TỰ THAY ĐỔI SẢN PHẨM Ở ĐÂY
+var PRODUCTS = [
   {
-    id: 1,
-    code: "403233",
-    name: "Áo Phao Lông Vũ Moncler 403233",
-    price: 11000万円,
-    image: "1798819654260.jpg", // Tên file ảnh đặt cùng thư mục trên GitHub
-    colors: ["Đen", "Trắng kem"],
+    id: "sp1",
+    name: "Áo Phao Lông Vũ Viền Khóa 3 Màu (403233)",
+    priceRMB: 400,
+    colors: ["Xanh Navy", "Trắng Kem", "Đen Bóng"],
     sizes: ["Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"],
-    spec: "Size 1: <55kg | Size 2: 55-63kg | Size 3: 63-72kg | Size 4: 72-80kg | Size 5: 80-88kg | Size 6: >88kg",
-    link: "https://example.com" // Thay bằng link album/catalog của mẫu này
+    desc: "• Vải bóng Longue Saison, mũ tháo rời.\n• Ngực/Dài: S1(108/64) S2(112/66) S3(116/68) S4(120/70) S5(124/72) S6(128/74)",
+    link: "https://wecatalog.cn",
+    image: "1798819654260.jpg"
   },
   {
-    id: 2,
-    code: "HD-002",
-    name: "Áo Khoác Gió Tối Giản Form Rộng",
-    price: 8900円,
-    image: "https://placehold.co",
-    colors: ["Đen", "Xám chì"],
-    sizes: ["M", "L", "XL"],
-    spec: "Form boxy thoải mái, chống gió nhẹ.",
-    link: "https://example.com"
+    id: "sp2",
+    name: "Sản phẩm mẫu số 2 (Bạn tự đổi tên)",
+    priceRMB: 500,
+    colors: ["Đen", "Trắng"],
+    sizes: ["S", "M", "L"],
+    desc: "• Mô tả chi tiết sản phẩm số 2.",
+    link: "https://wecatalog.cn",
+    image: "ao2.jpg"
   }
 ];
 
-// 3. TRẠNG THÁI ỨNG DỤNG
-let currentCurrency = localStorage.getItem("hd_currency") || "VND";
-let cart = JSON.parse(localStorage.getItem("hd_cart") || "[]");
-let savedOrders = JSON.parse(localStorage.getItem("hd_orders") || "[]");
-let activeProduct = null;
-let selectedColor = "";
-let selectedSize = "";
+var curr = "JPY";
+var cart = [];
+var savedOrders = JSON.parse(localStorage.getItem("hd_orders") || "[]");
+var selColor = "";
+var selSize = "";
 
-// 4. ĐỊNH DẠNG TIỀN TỆ
-function formatPrice(vnd) {
-  const cfg = RATES[currentCurrency];
-  if (currentCurrency === "VND") {
-    return vnd.toLocaleString("vi-VN") + "₫";
-  }
-  const converted = vnd / cfg.rate;
-  return currentCurrency === "JPY"
-    ? "¥" + Math.round(converted).toLocaleString("en-US")
-    : "$" + converted.toFixed(2);
+function money(rmb) {
+  var v = Math.round(rmb * RATES[curr]);
+  if (curr === "JPY") return "¥" + v.toLocaleString("ja-JP");
+  if (curr === "VND") return v.toLocaleString("vi-VN") + " ₫";
+  return v + " tệ";
 }
 
-function setCurrency(curr) {
-  currentCurrency = curr;
-  localStorage.setItem("hd_currency", curr);
-  ["VND", "JPY", "USD"].forEach((c) => {
-    const btn = document.getElementById("btn-" + c);
-    btn.className =
-      c === curr
-        ? "px-2 py-1 font-medium bg-black text-white"
-        : "px-2 py-1 font-medium text-neutral-600 hover:bg-neutral-100";
+function setCurr(c) {
+  curr = c;
+  ["JPY", "VND", "RMB"].forEach(function(k) {
+    document.getElementById("c-" + k).className = k === c ? "curr-btn active" : "curr-btn";
   });
-  renderProducts();
-  renderCart();
+  render();
 }
 
-// 5. HIỂN THỊ LƯỚI SẢN PHẨM
-function renderProducts() {
-  const keyword = document.getElementById("search-input").value.trim().toLowerCase();
-  const grid = document.getElementById("product-grid");
-
-  const filtered = PRODUCTS.filter(
-    (p) =>
-      p.name.toLowerCase().includes(keyword) ||
-      p.code.toLowerCase().includes(keyword)
-  );
-
-  if (!filtered.length) {
-    grid.innerHTML = `<p class="col-span-full text-center text-sm text-neutral-400 py-12">Không tìm thấy sản phẩm phù hợp.</p>`;
-    return;
-  }
-
-  grid.innerHTML = filtered
-    .map(
-      (p) => `
-      <div class="group flex flex-col">
-        <div onclick="openProductModal(${p.id})" class="aspect-[4/5] bg-neutral-100 overflow-hidden rounded cursor-pointer mb-2.5">
-          <img
-            src="${p.image}"
-            alt="${p.name}"
-            onerror="this.src='https://placehold.co'"
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        </div>
-        <span class="text-[11px] text-neutral-400">${p.code}</span>
-        <h3 onclick="openProductModal(${p.id})" class="text-xs md:text-sm font-medium line-clamp-2 cursor-pointer hover:underline">
-          ${p.name}
-        </h3>
-        <div class="mt-1 flex items-center justify-between">
-          <span class="text-xs md:text-sm font-semibold">${formatPrice(p.priceVND)}</span>
-          <button onclick="openProductModal(${p.id})" class="text-[11px] border border-neutral-300 px-2 py-1 rounded hover:bg-black hover:text-white transition">
-            Chọn
-          </button>
-        </div>
-      </div>
-    `
-    )
-    .join("");
+function render() {
+  var q = document.getElementById("q").value.toLowerCase();
+  var list = PRODUCTS.filter(function(p) { return p.name.toLowerCase().indexOf(q) !== -1; });
+  var grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  list.forEach(function(p) {
+    var d = document.createElement("div");
+    d.className = "card";
+    d.onclick = function() { openDetail(p); };
+    var fb = "https://placehold.co" + encodeURIComponent(p.id);
+    d.innerHTML = "<img src='" + p.image + "' onerror=\"this.src='" + fb + "'\"><div class='card-body'><div class='card-title'>" + p.name + "</div><div class='card-price'>" + money(p.priceRMB) + "</div></div>";
+    grid.appendChild(d);
+  });
 }
 
-function clearSearch() {
-  document.getElementById("search-input").value = "";
-  renderProducts();
+function openDetail(p) {
+  selColor = p.colors[0];
+  selSize = p.sizes[0];
+  var fb = "https://placehold.co" + encodeURIComponent(p.id);
+  var box = document.getElementById("detail-body");
+  box.innerHTML = "<img src='" + p.image + "' onerror=\"this.src='" + fb + "'\" style='width:100%;max-height:360px;object-fit:cover;border-radius:6px;margin-bottom:10px;'>" +
+    "<h3>" + p.name + "</h3><div style='font-weight:700;font-size:1.1rem;margin:6px 0;'>" + money(p.priceRMB) + "</div>" +
+    "<p style='font-size:0.85rem;color:#444;white-space:pre-line;margin-bottom:10px;'>" + p.desc + "</p>" +
+    "<div><strong>Màu sắc:</strong><div class='chips' id='ch-color'></div></div>" +
+    "<div><strong>Kích cỡ:</strong><div class='chips' id='ch-size'></div></div>" +
+    "<a href='" + p.link + "' target='_blank' class='btn-outline'>Xem ảnh gốc</a>" +
+    "<button class='btn-full' id='btn-add-cart'>Thêm vào giỏ</button>";
+
+  p.colors.forEach(function(c, i) {
+    var b = document.createElement("button");
+    b.className = i === 0 ? "chip active" : "chip";
+    b.textContent = c;
+    b.onclick = function() {
+      selColor = c;
+      document.querySelectorAll("#ch-color .chip").forEach(function(x) { x.className = "chip"; });
+      b.className = "chip active";
+    };
+    document.getElementById("ch-color").appendChild(b);
+  });
+
+  p.sizes.forEach(function(s, i) {
+    var b = document.createElement("button");
+    b.className = i === 0 ? "chip active" : "chip";
+    b.textContent = s;
+    b.onclick = function() {
+      selSize = s;
+      document.querySelectorAll("#ch-size .chip").forEach(function(x) { x.className = "chip"; });
+      b.className = "chip active";
+    };
+    document.getElementById("ch-size").appendChild(b);
+  });
+
+  document.getElementById("btn-add-cart").onclick = function() {
+    cart.push({ name: p.name, priceRMB: p.priceRMB, color: selColor, size: selSize });
+    document.getElementById("cart-num").textContent = cart.length;
+    closeM("m-detail");
+    openCart();
+  };
+  document.getElementById("m-detail").classList.add("open");
 }
 
-// 6. CHỌN MÀU & SIZE
-function openProductModal(id) {
-  activeProduct = PRODUCTS.find((p) => p.id === id);
-  if (!activeProduct) return;
-
-  selectedColor = activeProduct.colors[0] || "";
-  selectedSize = activeProduct.sizes[0] || "";
-
-  document.getElementById("modal-code").textContent = "Mã SP: " + activeProduct.code;
-  document.getElementById("modal-name").textContent = activeProduct.name;
-  document.getElementById("modal-price").textContent = formatPrice(activeProduct.priceVND);
-  document.getElementById("modal-spec").textContent = activeProduct.spec || "";
-  document.getElementById("modal-link").href = activeProduct.link || "#";
-
-  renderOptions();
-  openModal("select-modal");
-}
-
-function renderOptions() {
-  document.getElementById("modal-colors").innerHTML = activeProduct.colors
-    .map(
-      (c) => `
-      <button onclick="selectedColor='${c}'; renderOptions()"
-        class="px-2.5 py-1 text-xs rounded border ${
-          c === selectedColor ? "border-black bg-black text-white" : "border-neutral-300 text-neutral-700"
-        }">${c}</button>`
-    )
-    .join("");
-
-  document.getElementById("modal-sizes").innerHTML = activeProduct.sizes
-    .map(
-      (s) => `
-      <button onclick="selectedSize='${s}'; renderOptions()"
-        class="px-2.5 py-1 text-xs rounded border ${
-          s === selectedSize ? "border-black bg-black text-white" : "border-neutral-300 text-neutral-700"
-        }">${s}</button>`
-    )
-    .join("");
-}
-
-function confirmAddToCart() {
-  if (!activeProduct) return;
-  const key = `${activeProduct.id}-${selectedColor}-${selectedSize}`;
-  const existing = cart.find((item) => item.key === key);
-
-  if (existing) {
-    existing.qty += 1;
+function openCart() {
+  var list = document.getElementById("cart-list");
+  list.innerHTML = "";
+  var sum = 0;
+  if (cart.length === 0) {
+    list.innerHTML = "<p style='color:#888;'>Giỏ hàng đang trống.</p>";
   } else {
-    cart.push({
-      key,
-      code: activeProduct.code,
-      name: activeProduct.name,
-      priceVND: activeProduct.priceVND,
-      image: activeProduct.image,
-      color: selectedColor,
-      size: selectedSize,
-      qty: 1
+    cart.forEach(function(it, idx) {
+      sum += it.priceRMB;
+      var r = document.createElement("div");
+      r.style.cssText = "display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;font-size:0.88rem;";
+      r.innerHTML = "<div><strong>" + it.name + "</strong><br>" + it.color + " | " + it.size + "<br>" + money(it.priceRMB) + "</div>";
+      var del = document.createElement("button");
+      del.textContent = "Xóa";
+      del.style.cssText = "background:none;border:none;color:#999;";
+      del.onclick = function() { cart.splice(idx, 1); document.getElementById("cart-num").textContent = cart.length; openCart(); };
+      r.appendChild(del);
+      list.appendChild(r);
     });
   }
-
-  saveCart();
-  closeModal("select-modal");
-  toggleCart(true);
+  document.getElementById("cart-sum").textContent = "Tạm tính: " + money(sum);
+  document.getElementById("m-cart").classList.add("open");
 }
 
-// 7. GIỎ HÀNG & TẠO ĐƠN
-function saveCart() {
-  localStorage.setItem("hd_cart", JSON.stringify(cart));
-  renderCart();
-}
-
-function updateQty(index, delta) {
-  cart[index].qty += delta;
-  if (cart[index].qty <= 0) cart.splice(index, 1);
-  saveCart();
-}
-
-function renderCart() {
-  const countEl = document.getElementById("cart-count");
-  const itemsEl = document.getElementById("cart-items");
-  const totalEl = document.getElementById("cart-total");
-
-  const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-  const totalVND = cart.reduce((sum, i) => sum + i.priceVND * i.qty, 0);
-
-  countEl.textContent = totalQty;
-  totalEl.textContent = formatPrice(totalVND);
-
-  if (!cart.length) {
-    itemsEl.innerHTML = `<p class="text-center text-neutral-400 py-10 text-xs">Giỏ hàng đang trống.</p>`;
-    return;
-  }
-
-  itemsEl.innerHTML = cart
-    .map(
-      (item, idx) => `
-      <div class="flex gap-3 border-b border-neutral-100 pb-3">
-        <img src="${item.image}" class="w-14 h-16 object-cover rounded bg-neutral-100" />
-        <div class="flex-1 min-w-0">
-          <p class="font-medium text-xs truncate">${item.name}</p>
-          <p class="text-[11px] text-neutral-500">${item.color} / ${item.size}</p>
-          <p class="text-xs font-semibold mt-1">${formatPrice(item.priceVND * item.qty)}</p>
-        </div>
-        <div class="flex items-center gap-1.5 text-xs">
-          <button onclick="updateQty(${idx}, -1)" class="w-6 h-6 border rounded">-</button>
-          <span class="w-4 text-center">${item.qty}</span>
-          <button onclick="updateQty(${idx}, 1)" class="w-6 h-6 border rounded">+</button>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function placeOrder() {
-  if (!cart.length) return alert("Giỏ hàng đang trống!");
-  const note = document.getElementById("customer-note").value.trim() || "Không ghi chú";
-  const orderId = "HD" + Date.now().toString().slice(-6);
-  const totalVND = cart.reduce((sum, i) => sum + i.priceVND * i.qty, 0);
-
-  const lines = cart.map(
-    (i, idx) => `${idx + 1}. [${i.code}] ${i.name} (${i.color} - ${i.size}) x${i.qty}`
-  );
-  const summary = `ĐƠN HÀNG #${orderId}\nKhách: ${note}\n${lines.join("\n")}\nTổng: ${formatPrice(totalVND)}`;
-
-  savedOrders.unshift({ id: orderId, date: new Date().toLocaleString("vi-VN"), summary });
+function checkout() {
+  if (cart.length === 0) return alert("Giỏ hàng trống!");
+  var sum = 0;
+  var txt = cart.map(function(it, i) {
+    sum += it.priceRMB;
+    return (i + 1) + ". " + it.name + " (" + it.color + " - " + it.size + "): " + money(it.priceRMB);
+  }).join("\n");
+  var full = "ĐƠN HÀNG HDSTUDIO122 ORDER®\n" + txt + "\nTổng cộng: " + money(sum);
+  savedOrders.unshift(full);
   localStorage.setItem("hd_orders", JSON.stringify(savedOrders));
-
-  if (navigator.clipboard) navigator.clipboard.writeText(summary);
-  alert("Đã tạo đơn #" + orderId + " và sao chép nội dung! Bạn chỉ cần dán gửi cho shop.");
-
-  cart = [];
-  saveCart();
-  toggleCart(false);
+  if (navigator.clipboard) navigator.clipboard.writeText(full);
+  alert("Đã tạo đơn & sao chép nội dung! Bấm OK để gửi tin nhắn cho shop.");
+  window.open(CONTACT, "_blank");
 }
 
-// 8. ĐIỀU KHIỂN DRAWER & MODAL
-function toggleCart(open) {
-  const drawer = document.getElementById("cart-drawer");
-  const backdrop = document.getElementById("cart-backdrop");
-  if (open) {
-    backdrop.classList.remove("hidden");
-    drawer.classList.remove("translate-x-full");
+function openInfo(t) {
+  var title = document.getElementById("info-title");
+  var body = document.getElementById("info-body");
+  if (t === "about") {
+    title.textContent = "Giới thiệu";
+    body.textContent = "HDSTUDIO122 ORDER® — Chuyên nhận order hàng tuyển chọn. Chọn mẫu, kích cỡ và tạo đơn trực tiếp trên web, sau đó gửi mã đơn qua tin nhắn cho shop để chốt hàng.";
+  } else if (t === "rate") {
+    title.textContent = "Tỷ giá quy đổi";
+    body.textContent = "1 tệ = " + RATES.JPY + " ¥ JPY\n1 tệ = " + RATES.VND.toLocaleString("vi-VN") + " ₫ VND";
   } else {
-    backdrop.classList.add("hidden");
-    drawer.classList.add("translate-x-full");
+    title.textContent = "Đơn hàng đã lưu";
+    body.textContent = savedOrders.length ? savedOrders.join("\n-----------------\n") : "Chưa có đơn hàng nào được lưu.";
   }
+  document.getElementById("m-info").classList.add("open");
 }
 
-function openModal(id) {
-  if (id === "rate-modal") {
-    document.getElementById("rate-info").innerHTML = Object.values(RATES)
-      .map((r) => `<p>• ${r.label}</p>`)
-      .join("");
-  }
-  if (id === "orders-modal") {
-    const listEl = document.getElementById("orders-list");
-    listEl.innerHTML = savedOrders.length
-      ? savedOrders
-          .map(
-            (o) => `
-          <div class="border border-neutral-200 rounded p-2.5 bg-neutral-50">
-            <p class="font-semibold mb-1">#${o.id} — ${o.date}</p>
-            <pre class="whitespace-pre-wrap font-sans text-[11px] text-neutral-600">${o.summary}</pre>
-          </div>`
-          )
-          .join("")
-      : `<p class="text-neutral-400 text-center py-6">Chưa có đơn hàng nào.</p>`;
-  }
-  const el = document.getElementById(id);
-  el.classList.remove("hidden");
-  el.classList.add("flex");
-}
-
-function closeModal(id) {
-  const el = document.getElementById(id);
-  el.classList.add("hidden");
-  el.classList.remove("flex");
-}
-
-// KHỞI CHẠY
-setCurrency(currentCurrency);
+function closeM(id) { document.getElementById(id).classList.remove("open"); }
+render();
