@@ -14,8 +14,8 @@ var PRODUCTS = new Array(
   },
   {
     id: "sp2",
-    name: "Sản phẩm mẫu số 2 (Bạn tự đổi tên)",
-    priceRMB: 500,
+    name: "moncler lông vũ)",
+    priceRMB: 400,
     colors: new Array("Đen", "Trắng"),
     sizes: new Array("S", "M", "L"),
     desc: "• Mô tả chi tiết sản phẩm số 2.",
