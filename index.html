@@ -1,137 +1,306 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HDSTUDIO122 ORDER®</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background: #ffffff; color: #111111; line-height: 1.5; }
-        a { text-decoration: none; color: inherit; }
-        button { cursor: pointer; font-family: inherit; }
+var CONTACT_LINK = "https://line.me";
+var ABOUT_TEXT = "HDSTUDIO122 ORDER®\nChuyên order hàng tuyển chọn Quảng Châu - Nhật Bản.\n\nQuy trình đặt hàng:\n1. Chọn mẫu, màu sắc, kích thước và thêm vào giỏ hàng.\n2. Mở Giỏ hàng và bấm 'COPY ĐƠN & GỬI TIN NHẮN'.\n3. Dán tin nhắn gửi trực tiếp cho shop để xác nhận chốt đơn.";
+var RATE_RMB = 1;
+var RATE_JPY = 22;
+var RATE_VND = 3600;
 
-        .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; border-bottom: 1px solid #eeeeee; font-size: 0.85rem; }
-        .top-nav-links { display: flex; gap: 16px; }
-        .top-nav-links button, .top-nav-links a { background: none; border: none; color: #555555; font-size: 0.85rem; }
-        .top-nav-links button:hover, .top-nav-links a:hover { color: #000000; }
+var PRODUCTS = [
+  {
+    id: "moncler-403233",
+    code: "403233",
+    name: "Áo Phao Lông Vũ Dáng Ngắn Viền Khóa 3 Màu (Mũ Tháo Rời)",
+    priceRMB: 400,
+    colors: ["Xanh Navy", "Trắng Kem", "Đen Bóng"],
+    sizes: [
+      "Size 1 (Ngực 108 - Dài 64cm)",
+      "Size 2 (Ngực 112 - Dài 66cm)",
+      "Size 3 (Ngực 116 - Dài 68cm)",
+      "Size 4 (Ngực 120 - Dài 70cm)",
+      "Size 5 (Ngực 124 - Dài 72cm)",
+      "Size 6 (Ngực 128 - Dài 74cm)"
+    ],
+    description: "• Chất liệu: Vải bóng Longue Saison chống gió, giữ ấm tốt.\n• Thiết kế: Mũ tháo rời, khóa kéo phối viền dệt 3 màu.\n• Thông số (Ngực / Dài / Vai / Tay):\nSize 1: 108/64/43/63 | Size 2: 112/66/44/64\nSize 3: 116/68/45/65 | Size 4: 120/70/46/66\nSize 5: 124/72/47/67 | Size 6: 128/74/48/68",
+    originalLink: "https://wecatalog.cn",
+    image: "1798819654260.jpg"
+  },
+  {
+    id: "ao-phao-mayaf-630",
+    code: "MAYAF-630",
+    name: "Áo Phao Lông Vũ Mũ Lông Thú Mayaf Đen Nhám",
+    priceRMB: 630,
+    colors: ["Đen"],
+    sizes: ["Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"],
+    description: "• Dáng ngắn cổ điển, chất vải đen nhám sang trọng.\n• Mũ viền lông thú dày dặn có thể tháo rời.",
+    originalLink: "https://wecatalog.cn",
+    image: "ao2.jpg"
+  },
+  {
+    id: "ao-phao-bong-390",
+    code: "MONCER-390",
+    name: "Áo Phao Lông Vũ Bóng Nhiều Màu",
+    priceRMB: 390,
+    colors: ["Xanh Nhạt", "Đỏ", "Vàng Chanh", "Nâu"],
+    sizes: ["Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"],
+    description: "• Chất liệu phao bóng siêu nhẹ, giữ nhiệt tốt.\n• Bảng 4 màu nổi bật: Xanh Nhạt, Đỏ, Vàng Chanh, Nâu.",
+    originalLink: "https://wecatalog.cn",
+    image: "ao3.jpg"
+  },
+  {
+    id: "ao-phao-long-vu-500",
+    code: "DOWN-500",
+    name: "Áo Phao Lông Vũ Cao Cấp (Bản 500)",
+    priceRMB: 500,
+    colors: ["Nâu Đậm", "Xanh Nhạt", "Đen"],
+    sizes: ["Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"],
+    description: "• Phiên bản lông vũ cao cấp dày dặn.\n• 3 tông màu trung tính dễ phối đồ: Nâu Đậm, Xanh Nhạt, Đen.",
+    originalLink: "https://wecatalog.cn",
+    image: "ao4.jpg"
+  }
+];
 
-        header { position: sticky; top: 0; background: rgba(255,255,255,0.97); z-index: 100; border-bottom: 1px solid #eeeeee; padding: 14px 20px; }
-        .header-main { max-width: 1150px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-        .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 1.5px; }
-        .brand sup { font-size: 0.65rem; }
+var currentCurrency = "JPY";
+var cart = [];
+var activeProduct = null;
+var selectedColor = "";
+var selectedSize = "";
 
-        .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .currency-group { display: flex; border: 1px solid #dddddd; border-radius: 4px; overflow: hidden; }
-        .curr-btn { background: #ffffff; border: none; padding: 6px 10px; font-size: 0.8rem; font-weight: 600; color: #555555; }
-        .curr-btn.active { background: #111111; color: #ffffff; }
-        .cart-trigger { background: #111111; color: #ffffff; border: none; padding: 7px 14px; border-radius: 4px; font-size: 0.85rem; font-weight: 600; }
+document.getElementById("footer-contact-link").href = CONTACT_LINK;
 
-        .search-bar { max-width: 1150px; margin: 16px auto 0; padding: 0 20px; display: flex; gap: 8px; }
-        .search-input { flex: 1; padding: 10px 14px; border: 1px solid #dddddd; border-radius: 4px; font-size: 0.9rem; outline: none; }
-        .search-input:focus { border-color: #111111; }
-        .clear-btn { padding: 0 14px; background: #f5f5f5; border: 1px solid #dddddd; border-radius: 4px; font-size: 0.85rem; color: #444444; }
+function getRate() {
+  if (currentCurrency === "JPY") return RATE_JPY;
+  if (currentCurrency === "VND") return RATE_VND;
+  return RATE_RMB;
+}
 
-        .main-container { max-width: 1150px; margin: 24px auto 60px; padding: 0 20px; }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .section-header h2 { font-size: 1.15rem; font-weight: 700; }
-        .view-all-btn { background: none; border: none; font-size: 0.85rem; text-decoration: underline; color: #555555; }
+function formatMoney(rmb) {
+  var val = Math.round(rmb * getRate());
+  if (currentCurrency === "JPY") return "¥" + val.toLocaleString("ja-JP");
+  if (currentCurrency === "VND") return val.toLocaleString("vi-VN") + " ₫";
+  return val.toLocaleString("en-US") + " tệ";
+}
 
-        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-        @media (min-width: 768px) { .product-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+function makeFallback(code) {
+  return "https://placehold.co" + encodeURIComponent(code);
+}
 
-        .product-card { border: 1px solid #eeeeee; border-radius: 6px; overflow: hidden; background: #ffffff; cursor: pointer; display: flex; flex-direction: column; }
-        .product-card:hover { border-color: #111111; }
-        .img-wrap { width: 100%; aspect-ratio: 3/4; background: #f4f4f4; position: relative; overflow: hidden; }
-        .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .code-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.8); color: #ffffff; font-size: 0.7rem; padding: 2px 6px; border-radius: 3px; }
-        .card-info { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .card-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; line-height: 1.35; }
-        .card-price { font-size: 1rem; font-weight: 700; color: #111111; }
-        .card-sub { font-size: 0.76rem; color: #777777; margin-top: 4px; }
+function renderGrid(list) {
+  var grid = document.getElementById("product-grid");
+  grid.innerHTML = "";
+  if (!list || list.length === 0) {
+    var empty = document.createElement("p");
+    empty.style.gridColumn = "1 / -1";
+    empty.style.textAlign = "center";
+    empty.style.color = "#888";
+    empty.style.padding = "40px 0";
+    empty.textContent = "Không tìm thấy sản phẩm phù hợp.";
+    grid.appendChild(empty);
+    return;
+  }
+  for (var i = 0; i < list.length; i++) {
+    (function(p) {
+      var card = document.createElement("div");
+      card.className = "product-card";
+      card.onclick = function() { openProductDetail(p); };
 
-        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; align-items: center; justify-content: center; padding: 15px; }
-        .modal-backdrop.open { display: flex; }
-        .modal-box { background: #ffffff; width: 100%; max-width: 720px; max-height: 90vh; border-radius: 8px; overflow-y: auto; position: relative; padding: 20px; }
-        .modal-close { position: absolute; top: 12px; right: 14px; background: #f0f0f0; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; font-weight: bold; }
+      var imgWrap = document.createElement("div");
+      imgWrap.className = "img-wrap";
 
-        .detail-layout { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 8px; }
-        @media (min-width: 640px) { .detail-layout { grid-template-columns: 1fr 1fr; } }
-        .detail-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 6px; background: #f4f4f4; }
-        .detail-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; padding-right: 32px; }
-        .detail-price { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; }
-        .detail-desc { font-size: 0.84rem; color: #333333; background: #f8f8f8; padding: 10px; border-radius: 6px; margin-bottom: 14px; white-space: pre-line; }
+      var badge = document.createElement("span");
+      badge.className = "code-badge";
+      badge.textContent = p.code;
 
-        .option-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
-        .option-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-        .chip { padding: 6px 11px; border: 1px solid #dddddd; border-radius: 4px; background: #ffffff; font-size: 0.82rem; }
-        .chip.selected { background: #111111; color: #ffffff; border-color: #111111; }
+      var img = document.createElement("img");
+      img.src = p.image;
+      img.alt = p.name;
+      img.onerror = function() {
+        this.onerror = null;
+        this.src = makeFallback(p.code);
+      };
 
-        .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-        .btn-outline { padding: 11px; border: 1px solid #111111; background: #ffffff; color: #111111; border-radius: 4px; font-weight: 600; font-size: 0.85rem; text-align: center; display: block; }
-        .btn-solid { padding: 11px; border: none; background: #111111; color: #ffffff; border-radius: 4px; font-weight: 600; font-size: 0.85rem; }
+      imgWrap.appendChild(badge);
+      imgWrap.appendChild(img);
 
-        .cart-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 400; }
-        .cart-backdrop.open { display: block; }
-        .cart-drawer { position: fixed; top: 0; right: -100%; width: 100%; max-width: 380px; height: 100%; background: #ffffff; z-index: 401; display: flex; flex-direction: column; transition: right 0.25s ease; }
-        .cart-drawer.open { right: 0; }
-        .cart-head { padding: 16px 20px; border-bottom: 1px solid #eeeeee; display: flex; justify-content: space-between; align-items: center; }
-        .cart-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
-        .cart-item { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #eeeeee; font-size: 0.88rem; }
-        .cart-foot { padding: 16px 20px; border-top: 1px solid #eeeeee; background: #fafafa; }
-        .cart-total-row { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
-        .btn-copy-order { width: 100%; padding: 13px; background: #111111; color: #ffffff; border: none; border-radius: 4px; font-weight: 700; font-size: 0.9rem; }
+      var info = document.createElement("div");
+      info.className = "card-info";
 
-        footer { border-top: 1px solid #eeeeee; padding: 24px 20px; text-align: center; font-size: 0.85rem; color: #555555; }
-        .footer-links { display: flex; justify-content: center; gap: 18px; margin-top: 10px; flex-wrap: wrap; }
-        .footer-links button, .footer-links a { background: none; border: none; color: #111111; font-weight: 600; font-size: 0.85rem; }
-    </style>
-</head>
-<body>
+      var topBox = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "card-title";
+      title.textContent = p.name;
 
-    <div class="top-nav">
-        <div class="top-nav-links">
-            <a href="#products">Sản phẩm</a>
-            <button type="button" onclick="openInfoModal('about')">Giới thiệu</button>
-            <button type="button" onclick="openInfoModal('rate')">Tỷ giá</button>
-        </div>
-        <div style="color:#888888; font-size:0.75rem;">ORDER SELECTED</div>
-    </div>
+      var price = document.createElement("div");
+      price.className = "card-price";
+      price.textContent = formatMoney(p.priceRMB);
 
-    <header>
-        <div class="header-main">
-            <a href="#" class="brand">HDSTUDIO122 ORDER<sup>®</sup></a>
-            <div class="controls">
-                <div class="currency-group">
-                    <button type="button" class="curr-btn active" id="btn-JPY" onclick="setCurrency('JPY')">¥ JPY</button>
-                    <button type="button" class="curr-btn" id="btn-VND" onclick="setCurrency('VND')">₫ VND</button>
-                    <button type="button" class="curr-btn" id="btn-RMB" onclick="setCurrency('RMB')">tệ</button>
-                </div>
-                <button type="button" class="cart-trigger" onclick="toggleCart(true)">Giỏ hàng (<span id="cart-count">0</span>)</button>
-            </div>
-        </div>
-    </header>
+      topBox.appendChild(title);
+      topBox.appendChild(price);
 
-    <div class="search-bar">
-        <input type="text" id="search-input" class="search-input" placeholder="Tìm tên áo, mã số (ví dụ: 403233, Mayaf...)" oninput="filterProducts()">
-        <button type="button" class="clear-btn" onclick="clearSearch()">Xóa tìm kiếm</button>
-    </div>
+      var sub = document.createElement("div");
+      sub.className = "card-sub";
+      sub.textContent = p.colors.length + " màu • " + p.sizes.length + " size";
 
-    <main class="main-container" id="products">
-        <div class="section-header">
-            <h2>Mới về</h2>
-            <button type="button" class="view-all-btn" onclick="clearSearch()">Xem tất cả</button>
-        </div>
-        <div class="product-grid" id="product-grid"></div>
-    </main>
+      info.appendChild(topBox);
+      info.appendChild(sub);
 
-    <footer>
-        <div><strong>© 2027 HDSTUDIO122 ORDER®</strong></div>
-        <div class="footer-links">
-            <button type="button" onclick="openInfoModal('about')">Giới thiệu</button>
-            <button type="button" onclick="openInfoModal('rate')"></button>
-            <a id="footer-contact-link" href="https://line.me" target="_blank">Liên hệ đặt hàng /check bill</a>
-        </div>
-    </footer>
+      card.appendChild(imgWrap);
+      card.appendChild(info);
+      grid.appendChild(card);
+    })(list[i]);
+  }
+}
 
-    <div class="modal-backdrop" id="product-modal" onclick="closeModalOnBg(event, 'product-modal')">
-        <div class="modal-box">
+function filterProducts() {
+  var q = document.getElementById("search-input").value.toLowerCase().trim();
+  var filtered = [];
+  for (var i = 0; i < PRODUCTS.length; i++) {
+    var p = PRODUCTS[i];
+    if (p.name.toLowerCase().indexOf(q) !== -1 || p.code.toLowerCase().indexOf(q) !== -1) {
+      filtered.push(p);
+    }
+  }
+  renderGrid(filtered);
+}
+
+function setCurrency(curr) {
+  currentCurrency = curr;
+  document.getElementById("btn-JPY").className = curr === "JPY" ? "curr-btn active" : "curr-btn";
+  document.getElementById("btn-VND").className = curr === "VND" ? "curr-btn active" : "curr-btn";
+  document.getElementById("btn-RMB").className = curr === "RMB" ? "curr-btn active" : "curr-btn";
+  filterProducts();
+  renderCart();
+}
+
+function openProductDetail(p) {
+  activeProduct = p;
+  selectedColor = p.colors[0];
+  selectedSize = p.sizes[0];
+
+  var container = document.getElementById("detail-content");
+  container.innerHTML = "";
+
+  var img = document.createElement("img");
+  img.className = "detail-img";
+  img.src = p.image;
+  img.alt = p.name;
+  img.onerror = function() {
+    this.onerror = null;
+    this.src = makeFallback(p.code);
+  };
+
+  var right = document.createElement("div");
+
+  var title = document.createElement("div");
+  title.className = "detail-title";
+  title.textContent = p.name;
+
+  var price = document.createElement("div");
+  price.className = "detail-price";
+  price.textContent = formatMoney(p.priceRMB);
+
+  var desc = document.createElement("div");
+  desc.className = "detail-desc";
+  desc.textContent = p.description;
+
+  var colorLabel = document.createElement("span");
+  colorLabel.className = "option-label";
+  colorLabel.textContent = "Màu sắc:";
+
+  var colorBox = document.createElement("div");
+  colorBox.className = "option-chips";
+
+  for (var i = 0; i < p.colors.length; i++) {
+    (function(cName, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = idx === 0 ? "chip selected" : "chip";
+      btn.textContent = cName;
+      btn.onclick = function() {
+        selectedColor = cName;
+        var all = colorBox.querySelectorAll(".chip");
+        for (var j = 0; j < all.length; j++) all[j].className = "chip";
+        btn.className = "chip selected";
+      };
+      colorBox.appendChild(btn);
+    })(p.colors[i], i);
+  }
+
+  var sizeLabel = document.createElement("span");
+  sizeLabel.className = "option-label";
+  sizeLabel.textContent = "Kích thước:";
+
+  var sizeBox = document.createElement("div");
+  sizeBox.className = "option-chips";
+
+  for (var k = 0; k < p.sizes.length; k++) {
+    (function(sName, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = idx === 0 ? "chip selected" : "chip";
+      btn.textContent = sName;
+      btn.onclick = function() {
+        selectedSize = sName;
+        var all = sizeBox.querySelectorAll(".chip");
+        for (var j = 0; j < all.length; j++) all[j].className = "chip";
+        btn.className = "chip selected";
+      };
+      sizeBox.appendChild(btn);
+    })(p.sizes[k], k);
+  }
+
+  var actions = document.createElement("div");
+  actions.className = "detail-actions";
+
+  var linkBtn = document.createElement("a");
+  linkBtn.href = p.originalLink;
+  linkBtn.target = "_blank";
+  linkBtn.className = "btn-outline";
+  linkBtn.textContent = "Xem Link Gốc";
+
+  var addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "btn-solid";
+  addBtn.textContent = "Thêm vào giỏ";
+  addBtn.onclick = function() {
+    cart.push({
+      code: activeProduct.code,
+      name: activeProduct.name,
+      priceRMB: activeProduct.priceRMB,
+      color: selectedColor,
+      size: selectedSize
+    });
+    document.getElementById("product-modal").classList.remove("open");
+    renderCart();
+    toggleCart(true);
+  };
+
+  actions.appendChild(linkBtn);
+  actions.appendChild(addBtn);
+
+  right.appendChild(title);
+  right.appendChild(price);
+  right.appendChild(desc);
+  right.appendChild(colorLabel);
+  right.appendChild(colorBox);
+  right.appendChild(sizeLabel);
+  right.appendChild(sizeBox);
+  right.appendChild(actions);
+
+  container.appendChild(img);
+  container.appendChild(right);
+
+  document.getElementById("product-modal").classList.add("open");
+}
+
+function renderCart() {
+  document.getElementById("cart-count").textContent = cart.length;
+  var body = document.getElementById("cart-body");
+  var totalEl = document.getElementById("cart-total");
+  body.innerHTML = "";
+
+  if (cart.length === 0) {
+    var empty = document.createElement("p");
+    empty.style.textAlign = "center";
+    empty.style.color = "#888";
+    empty.style.marginTop = "40px";
+    empty.textContent = "Giỏ hàng trống";
+    body.appendChild(empty);
