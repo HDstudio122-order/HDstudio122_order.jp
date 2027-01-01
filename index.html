@@ -2,202 +2,269 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HDSTUDIO122 ORDER®</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://googleapis.com');
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #ffffff;
       color: #111111;
-      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body class="bg-white text-black antialiased">
+<body class="antialiased selection:bg-black selection:text-white">
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-40 bg-white border-b border-gray-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <button id="btn-open-menu" type="button" class="p-1.5 -ml-1.5 text-black focus:outline-none" aria-label="Menu">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <a href="#" onclick="filterCategory('ALL'); return false;" class="font-extrabold tracking-tight leading-none text-[13px] sm:text-base uppercase">
-          HDSTUDIO122<br class="sm:hidden" /> ORDER<sup class="text-[9px] font-bold">®</sup>
-        </a>
-      </div>
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-neutral-200">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="font-bold tracking-tight text-lg sm:text-xl uppercase">
+        HDSTUDIO122 ORDER®
+      </a>
 
-      <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium">
-        <div class="relative">
-          <select id="currency-select" onchange="changeCurrency(this.value)" class="appearance-none bg-transparent pr-4 py-1 font-semibold text-black focus:outline-none cursor-pointer">
-            <option value="VND">₫ VND</option>
-            <option value="JPY">¥ JPY</option>
-            <option value="tệ">$ tệ</option>
-          </select>
-          <span class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[10px]">⌄</span>
-        </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- CHỌN TIỀN TỆ -->
+        <select id="currencySelect" onchange="changeCurrency()" class="border border-neutral-300 rounded-md px-2 py-1.5 text-xs sm:text-sm font-medium bg-white focus:outline-none focus:border-black">
+          <option value="JPY">JPY (¥)</option>
+          <option value="VND">VND (₫)</option>
+          <option value="USD">USD ($)</option>
+        </select>
 
-        <button id="btn-toggle-search" type="button" class="p-1 text-black focus:outline-none" aria-label="Tìm kiếm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
-          </svg>
-        </button>
-
-        <button id="btn-open-cart" type="button" class="font-semibold whitespace-nowrap focus:outline-none">
-          Giỏ hàng (<span id="cart-count">0</span>)
+        <!-- NÚT GIỎ HÀNG -->
+        <button onclick="toggleCart(true)" class="relative bg-black text-white px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium hover:bg-neutral-800 transition flex items-center gap-1.5">
+          <span>Giỏ hàng</span>
+          <span id="cartCount" class="bg-white text-black text-xs font-bold px-1.5 py-0.2 rounded-full">0</span>
         </button>
       </div>
     </div>
 
-    <div id="search-bar" class="hidden border-t border-gray-200 bg-gray-50 px-4 py-2.5">
-      <div class="max-w-7xl mx-auto flex items-center gap-2">
-        <input id="search-input" type="text" oninput="renderProducts()" placeholder="Tìm tên áo, mã sản phẩm (VD: 403233)..." class="w-full bg-white border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-black" />
-        <button type="button" onclick="clearSearch()" class="text-xs font-semibold px-3 py-2 bg-black text-white">Xóa</button>
-      </div>
+    <!-- THANH TÌM KIẾM -->
+    <div class="max-w-7xl mx-auto px-4 pb-3">
+      <input
+        type="text"
+        id="searchInput"
+        oninput="renderProducts()"
+        placeholder="Tìm theo mã sản phẩm (VD: 403233) hoặc tên áo..."
+        class="w-full border border-neutral-300 rounded-md px-3.5 py-2 text-sm focus:outline-none focus:border-black"
+      />
     </div>
   </header>
 
-  <!-- MENU DANH MỤC -->
-  <div id="menu-drawer" class="fixed inset-0 z-50 hidden">
-    <div id="menu-backdrop" class="fixed inset-0 bg-black/40"></div>
-    <div class="relative w-full max-w-sm bg-white h-full overflow-y-auto shadow-xl flex flex-col">
-      <div class="px-4 h-14 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
-        <div class="flex items-center gap-3">
-          <button id="btn-close-menu" type="button" class="p-1 -ml-1 text-black">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-          <span class="font-extrabold tracking-tight leading-none text-[13px] uppercase">
-            HDSTUDIO122<br />ORDER<sup class="text-[9px]">®</sup>
-          </span>
-        </div>
-        <div class="flex items-center gap-3 text-xs font-semibold">
-          <span id="menu-currency-label">₫ VND</span>
-          <button type="button" onclick="closeMenu(); openCart();" class="font-semibold">
-            Giỏ hàng (<span id="menu-cart-count">0</span>)
-          </button>
-        </div>
-      </div>
-      <nav id="category-list" class="divide-y divide-gray-200 text-sm font-bold uppercase tracking-wide"></nav>
+  <!-- DANH SÁCH SẢN PHẨM -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div id="productGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      <!-- Sản phẩm sẽ tự động hiển thị tại đây -->
     </div>
-  </div>
-
-  <!-- LƯỚI SẢN PHẨM -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5">
-    <div class="flex items-center justify-between mb-4">
-      <h1 id="current-category-title" class="text-sm sm:text-base font-extrabold uppercase tracking-wide">
-        TẤT CẢ SẢN PHẨM
-      </h1>
-      <span id="product-total-label" class="text-xs text-gray-500">0 sản phẩm</span>
-    </div>
-    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8"></div>
+    <p id="emptyMessage" class="hidden text-center text-neutral-500 py-12 text-sm">
+      Không tìm thấy sản phẩm phù hợp.
+    </p>
   </main>
 
   <!-- MODAL CHI TIẾT SẢN PHẨM -->
-  <div id="product-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
-    <div onclick="closeProductModal()" class="fixed inset-0 bg-black/50"></div>
-    <div class="relative bg-white w-full max-w-2xl max-h-[92vh] overflow-y-auto z-10 p-4 sm:p-6 shadow-2xl">
-      <button type="button" onclick="closeProductModal()" class="absolute top-3 right-3 p-2 bg-gray-100 hover:bg-gray-200 rounded-full z-20">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-      <div id="modal-content" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+  <div id="productModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-xl overflow-hidden shadow-xl max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-neutral-200">
+        <span id="modalCode" class="text-xs font-mono text-neutral-500 uppercase"></span>
+        <button onclick="closeModal()" class="text-neutral-500 hover:text-black text-xl leading-none px-2">&times;</button>
+      </div>
+
+      <div class="overflow-y-auto p-4 space-y-4">
+        <div class="aspect-[4/5] w-full bg-neutral-100 rounded-lg overflow-hidden">
+          <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+
+        <div>
+          <h2 id="modalTitle" class="text-base sm:text-lg font-bold leading-snug"></h2>
+          <p id="modalPrice" class="text-base font-semibold mt-1"></p>
+          <p id="modalDesc" class="text-xs sm:text-sm text-neutral-600 mt-2 leading-relaxed"></p>
+        </div>
+
+        <!-- CHỌN MÀU -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2">Màu sắc</label>
+          <div id="modalColors" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- CHỌN SIZE -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2">Kích thước</label>
+          <div id="modalSizes" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- GHI CHÚ -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-1">Ghi chú (tuỳ chọn)</label>
+          <input id="modalNote" type="text" placeholder="Ví dụ: Chiều cao, cân nặng hoặc yêu cầu thêm..." class="w-full border border-neutral-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-black" />
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-neutral-200 bg-white">
+        <button onclick="addToCartFromModal()" class="w-full bg-black text-white py-3 rounded-lg text-sm font-semibold hover:bg-neutral-800 transition">
+          Thêm vào giỏ hàng
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- GIỎ HÀNG -->
-  <div id="cart-drawer" class="fixed inset-0 z-50 hidden flex justify-end">
-    <div onclick="closeCart()" class="fixed inset-0 bg-black/40"></div>
-    <div class="relative w-full max-w-md bg-white h-full flex flex-col z-10 shadow-2xl">
-      <div class="px-4 h-14 border-b border-gray-200 flex items-center justify-between">
-        <h2 class="font-extrabold text-sm uppercase tracking-wide">Giỏ hàng của bạn</h2>
-        <button type="button" onclick="closeCart()" class="p-1 text-black">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+  <!-- NGĂN KÉO GIỎ HÀNG (CART DRAWER) -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="px-4 py-4 border-b border-neutral-200 flex items-center justify-between">
+        <h3 class="font-bold text-base uppercase">Giỏ hàng của bạn</h3>
+        <button onclick="toggleCart(false)" class="text-neutral-500 hover:text-black text-2xl leading-none">&times;</button>
       </div>
-      <div id="cart-items" class="flex-1 overflow-y-auto p-4 divide-y divide-gray-200"></div>
-      <div class="border-t border-gray-200 p-4 bg-gray-50 space-y-3">
-        <div class="flex justify-between items-center font-bold text-base">
-          <span>TỔNG CỘNG:</span>
-          <span id="cart-total-price">0 ₫</span>
+
+      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Danh sách món trong giỏ -->
+      </div>
+
+      <div class="p-4 border-t border-neutral-200 bg-neutral-50 space-y-3">
+        <div class="flex items-center justify-between text-sm font-bold">
+          <span>Tổng cộng dự kiến:</span>
+          <span id="cartTotal" class="text-base">0</span>
         </div>
-        <button type="button" onclick="copyOrderText()" class="w-full py-3.5 bg-black text-white font-bold text-xs uppercase tracking-wider hover:bg-gray-800">
-          Copy thông tin đơn hàng để gửi shop
+
+        <input id="customerInfo" type="text" placeholder="Tên / SĐT / Link Facebook hoặc Instagram của bạn" class="w-full border border-neutral-300 bg-white rounded-md px-3 py-2 text-sm focus:outline-none focus:border-black" />
+
+        <button onclick="copyOrderText()" class="w-full bg-black text-white py-3 rounded-lg text-sm font-semibold hover:bg-neutral-800 transition">
+          Sao chép đơn hàng để gửi Shop
         </button>
-        <p id="copy-status" class="text-center text-xs text-green-600 font-medium hidden">
-          ✓ Đã copy đơn hàng! Hãy dán vào tin nhắn cho shop.
+        <p id="copyFeedback" class="hidden text-center text-xs text-green-600 font-medium">
+          Đã sao chép! Hãy dán vào tin nhắn gửi cho shop.
         </p>
       </div>
     </div>
   </div>
 
+  <!-- SCRIPT XỬ LÝ TOÀN BỘ CHỨC NĂNG -->
   <script>
+    // 1. TỶ GIÁ QUY ĐỔI TỪ RMB (TỆ)
     const RATES = {
-      VND: { rate: 4000},
-      JPY: { rate: 25 }
-    
+      JPY: { symbol: "¥", rate: 21.5, decimals: 0 },
+      VND: { symbol: "₫", rate: 3550, decimals: 0 },
+      USD: { symbol: "$", rate: 0.14, decimals: 2 }
     };
-    let currentCurrency = 'VND';
 
-    const CATEGORIES = [
-      { id: 'ALL', name: 'TẤT CẢ SẢN PHẨM', sub: [] },
-      { id: 'ÁO PHAO', name: 'ÁO PHAO', sub: ['Áo phao dáng ngắn', 'Áo phao dáng dài', 'Áo gile phao'] },
-      { id: 'PHỤ KIỆN', name: 'PHỤ KIỆN', sub: ['Mũ / Nón', 'Túi xách', 'Khăn & Tất'] },
-      { id: 'JACKET', name: 'JACKET', sub: ['Áo khoác gió', 'Áo khoác da / dạ'] },
-      { id: 'HOODIE', name: 'HOODIE', sub: ['Hoodie chui đầu', 'Zip Hoodie'] },
-      { id: 'CARDIGAN', name: 'CARDIGAN', sub: ['Cardigan len', 'Cardigan dệt kim'] },
-      { id: 'QUẦN SUÔNG', name: 'QUẦN SUÔNG', sub: [] },
-      { id: 'PASS ĐỒ', name: 'PASS ĐỒ', sub: [] },
-      { id: 'SWEATER', name: 'SWEATER', sub: ['Sweater nỉ', 'Sweater len'] },
-      { id: 'SPORT', name: 'SPORT', sub: ['Áo đấu / Jersey', 'Bộ thể thao'] }
-    ];
+    let currentCurrency = "JPY";
 
+    // 2. DANH SÁCH SẢN PHẨM (Bạn thêm sản phẩm mới vào mảng này)
     const PRODUCTS = [
       {
-        id: '403233',
-        code: '403233',
-        name: 'Áo Phao Dáng Ngắn Mũ Tháo Rời Viền 3 Màu',
-        category: 'ÁO PHAO',
-        priceRMB: 500,
-        image: '1798819654260.jpg',
-        fallbackImage: 'https://unsplash.com',
-        colors: ['Navy Blue', 'Cream White', 'Glossy Black'],
-        sizes: ['Size 1', 'Size 2', 'Size 3', 'Size 4', 'Size 5', 'Size 6'],
-        note: 'Mũ có thể tháo rời, viền phối 3 màu đặc trưng. Hàng order 7-12 ngày.'
+        id: "403233",
+        name: "Áo khoác phao ngắn mũ tháo rời viền 3 màu",
+        priceRMB: 400,
+        image: "1798819654260.jpg",
+        colors: ["Navy Blue", "Cream White", "Glossy Black"],
+        sizes: ["Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"],
+        description: "Áo phao dáng ngắn thiết kế mũ tháo rời tiện lợi, chi tiết viền 3 màu nổi bật. Chất liệu giữ ấm tốt, form chuẩn."
+      },
+      {
+        id: "403234",
+        name: "Sản phẩm mẫu số 2 (Bạn có thể sửa tên)",
+        priceRMB: 350,
+        image: "1798819654560.jpg",
+        colors: ["Black", "Grey"],
+        sizes: ["Size 1", "Size 2", "Size 3", "Size 4"],
+        description: "Mô tả chi tiết sản phẩm tại đây."
       }
     ];
 
-    let selectedCategory = 'ALL';
-    let cart = JSON.parse(localStorage.getItem('hdstudio_cart') || '[]');
-    let activeProduct = null;
-    let selectedColor = '';
-    let selectedSize = '';
+    let cart = JSON.parse(localStorage.getItem("hdstudio_cart") || "[]");
+    let selectedProduct = null;
+    let selectedColor = "";
+    let selectedSize = "";
 
-    function formatPrice(priceRMB) {
-      const raw = priceRMB * RATES[currentCurrency].rate;
-      if (currentCurrency === 'VND') {
-        return (Math.round(raw / 1000) * 1000).toLocaleString('vi-VN') + ' ₫';
-      } else if (currentCurrency === 'JPY') {
-        return '¥' + (Math.round(raw / 10) * 10).toLocaleString('ja-JP');
-      } else {
-        return '$' + raw.toFixed(2);
+    // ĐỊNH DẠNG GIÁ TIỀN
+    function formatPrice(rmb) {
+      const cfg = RATES[currentCurrency];
+      const val = rmb * cfg.rate;
+      if (currentCurrency === "VND") {
+        return Math.round(val).toLocaleString("vi-VN") + " " + cfg.symbol;
+      }
+      if (currentCurrency === "JPY") {
+        return cfg.symbol + Math.round(val).toLocaleString("en-US");
+      }
+      return cfg.symbol + val.toFixed(cfg.decimals);
+    }
+
+    // ĐỔI TIỀN TỆ
+    function changeCurrency() {
+      currentCurrency = document.getElementById("currencySelect").value;
+      renderProducts();
+      renderCart();
+      if (selectedProduct) {
+        document.getElementById("modalPrice").textContent = formatPrice(selectedProduct.priceRMB);
       }
     }
 
-    function changeCurrency(val) {
-      currentCurrency = val;
-      document.getElementById('currency-select').value = val;
-      document.getElementById('menu-currency-label').textContent =
-        val === 'VND' ? '₫ VND' : val === 'JPY' ? '¥ JPY' : '$ USD';
-      renderProducts();
-      renderCart();
-      if (!document.getElementById('product-modal').classList.contains('hidden')) {
+    // HIỂN THỊ LƯỚI SẢN PHẨM
+    function renderProducts() {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("productGrid");
+      const emptyMsg = document.getElementById("emptyMessage");
+
+      const filtered = PRODUCTS.filter(p =>
+        p.id.toLowerCase().includes(keyword) ||
+        p.name.toLowerCase().includes(keyword)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyMsg.classList.remove("hidden");
+        return;
+      }
+
+      emptyMsg.classList.add("hidden");
+      grid.innerHTML = filtered.map(p => `
+        <div onclick="openModal('${p.id}')" class="group cursor-pointer flex flex-col">
+          <div class="aspect-[4/5] w-full bg-neutral-100 rounded-lg overflow-hidden relative">
+            <img
+              src="${p.image}"
+              alt="${p.name}"
+              onerror="this.src='https://placehold.co'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            />
+            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-xs text-[10px] font-mono px-1.5 py-0.5 rounded text-neutral-700">
+              #${p.id}
+            </span>
+          </div>
+          <div class="mt-2.5 flex-1 flex flex-col justify-between">
+            <h3 class="text-xs sm:text-sm font-medium text-neutral-900 line-clamp-2 leading-snug">
+function copyOrderText() {
+if (cart.length === 0) {
+alert("Giỏ hàng đang trống!");
+return;
+}
+const customer = document.getElementById("customerInfo").value.trim() || "Chưa nhập";
+let totalRMB = 0;
+const lines = cart.map((item, i) => {
+totalRMB += item.priceRMB * item.qty;
+return ${i + 1}. [#${item.id}] ${item.name}\n   - Phân loại: ${item.color} | ${item.size} (SL: ${item.qty})\n   - Giá: ${formatPrice(item.priceRMB * item.qty)}${item.note ? \n   - Ghi chú: ${item.note} : ""};
+});
+
+const orderSummary =
+`ĐƠN ĐẶT HÀNG - HDSTUDIO122 ORDER®
+Khách hàng: ${customer}
+
+
+${lines.join("\n")}
+
+Tổng cộng (${currentCurrency}): ${formatPrice(totalRMB)}`;
+navigator.clipboard.writeText(orderSummary).then(() => {
+const fb = document.getElementById("copyFeedback");
+fb.classList.remove("hidden");
+setTimeout(() => fb.classList.add("hidden"), 4000);
+}).catch(() => {
+prompt("Sao chép nội dung đơn hàng dưới đây:", orderSummary);
+});
+}
+// KHỞI CHẠY LẦN ĐẦU
+renderProducts();
+renderCart();
