@@ -1,14 +1,13 @@
 var CONTACT = "https://line.me";
 var RATES = { JPY: 22, VND: 3600, RMB: 1 };
 
-// BẠN TỰ THAY ĐỔI SẢN PHẨM Ở ĐÂY
-var PRODUCTS = [
+var PRODUCTS = new Array(
   {
     id: "sp1",
     name: "Áo Phao Lông Vũ Viền Khóa 3 Màu (403233)",
     priceRMB: 400,
-    colors: ["Xanh Navy", "Trắng Kem", "Đen Bóng"],
-    sizes: ["Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"],
+    colors: new Array("Xanh Navy", "Trắng Kem", "Đen Bóng"),
+    sizes: new Array("Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"),
     desc: "• Vải bóng Longue Saison, mũ tháo rời.\n• Ngực/Dài: S1(108/64) S2(112/66) S3(116/68) S4(120/70) S5(124/72) S6(128/74)",
     link: "https://wecatalog.cn",
     image: "1798819654260.jpg"
@@ -17,19 +16,29 @@ var PRODUCTS = [
     id: "sp2",
     name: "Sản phẩm mẫu số 2 (Bạn tự đổi tên)",
     priceRMB: 500,
-    colors: ["Đen", "Trắng"],
-    sizes: ["S", "M", "L"],
+    colors: new Array("Đen", "Trắng"),
+    sizes: new Array("S", "M", "L"),
     desc: "• Mô tả chi tiết sản phẩm số 2.",
     link: "https://wecatalog.cn",
-    image: "ao2.jpg"
+    image: ".jpg"
   }
-];
+);
 
 var curr = "JPY";
-var cart = [];
-var savedOrders = JSON.parse(localStorage.getItem("hd_orders") || "[]");
+var cart = new Array();
+var savedOrders = new Array();
+try {
+  savedOrders = JSON.parse(localStorage.getItem("hd_orders")) || new Array();
+} catch (e) {
+  savedOrders = new Array();
+}
 var selColor = "";
 var selSize = "";
+
+function makeSvgImg(label) {
+  var svg = "<svg xmlns='http://w3.org' width='400' height='500'><rect width='100%' height='100%' fill='#181818'/><text x='50%' y='50%' fill='#ffffff' font-family='sans-serif' font-size='20' text-anchor='middle' dominant-baseline='middle'>" + label + "</text></svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
 
 function money(rmb) {
   var v = Math.round(rmb * RATES[curr]);
@@ -40,70 +49,139 @@ function money(rmb) {
 
 function setCurr(c) {
   curr = c;
-  ["JPY", "VND", "RMB"].forEach(function(k) {
-    document.getElementById("c-" + k).className = k === c ? "curr-btn active" : "curr-btn";
+  var keys = new Array("JPY", "VND", "RMB");
+  keys.forEach(function(k) {
+    var el = document.getElementById("c-" + k);
+    if (el) el.className = k === c ? "curr-btn active" : "curr-btn";
   });
   render();
 }
 
 function render() {
-  var q = document.getElementById("q").value.toLowerCase();
-  var list = PRODUCTS.filter(function(p) { return p.name.toLowerCase().indexOf(q) !== -1; });
+  var qEl = document.getElementById("q");
+  var q = qEl ? qEl.value.toLowerCase() : "";
+  var list = PRODUCTS.filter(function(p) {
+    return p.name.toLowerCase().indexOf(q) !== -1;
+  });
   var grid = document.getElementById("grid");
+  if (!grid) return;
   grid.innerHTML = "";
   list.forEach(function(p) {
     var d = document.createElement("div");
     d.className = "card";
     d.onclick = function() { openDetail(p); };
-    var fb = "https://placehold.co" + encodeURIComponent(p.id);
-    d.innerHTML = "<img src='" + p.image + "' onerror=\"this.src='" + fb + "'\"><div class='card-body'><div class='card-title'>" + p.name + "</div><div class='card-price'>" + money(p.priceRMB) + "</div></div>";
+
+    var img = document.createElement("img");
+    img.src = p.image;
+    img.alt = p.name;
+    img.onerror = function() {
+      this.onerror = null;
+      this.src = makeSvgImg(p.id.toUpperCase());
+    };
+
+    var body = document.createElement("div");
+    body.className = "card-body";
+
+    var title = document.createElement("div");
+    title.className = "card-title";
+    title.textContent = p.name;
+
+    var price = document.createElement("div");
+    price.className = "card-price";
+    price.textContent = money(p.priceRMB);
+
+    body.appendChild(title);
+    body.appendChild(price);
+    d.appendChild(img);
+    d.appendChild(body);
     grid.appendChild(d);
   });
 }
 
 function openDetail(p) {
-  selColor = p.colors[0];
-  selSize = p.sizes[0];
-  var fb = "https://placehold.co" + encodeURIComponent(p.id);
+  selColor = p.colors.slice(0, 1).shift();
+  selSize = p.sizes.slice(0, 1).shift();
   var box = document.getElementById("detail-body");
-  box.innerHTML = "<img src='" + p.image + "' onerror=\"this.src='" + fb + "'\" style='width:100%;max-height:360px;object-fit:cover;border-radius:6px;margin-bottom:10px;'>" +
-    "<h3>" + p.name + "</h3><div style='font-weight:700;font-size:1.1rem;margin:6px 0;'>" + money(p.priceRMB) + "</div>" +
-    "<p style='font-size:0.85rem;color:#444;white-space:pre-line;margin-bottom:10px;'>" + p.desc + "</p>" +
-    "<div><strong>Màu sắc:</strong><div class='chips' id='ch-color'></div></div>" +
-    "<div><strong>Kích cỡ:</strong><div class='chips' id='ch-size'></div></div>" +
-    "<a href='" + p.link + "' target='_blank' class='btn-outline'>Xem ảnh gốc</a>" +
-    "<button class='btn-full' id='btn-add-cart'>Thêm vào giỏ</button>";
+  box.innerHTML = "";
 
+  var img = document.createElement("img");
+  img.src = p.image;
+  img.style.cssText = "width:100%;max-height:360px;object-fit:cover;border-radius:6px;margin-bottom:10px;";
+  img.onerror = function() {
+    this.onerror = null;
+    this.src = makeSvgImg(p.id.toUpperCase());
+  };
+
+  var h3 = document.createElement("h3");
+  h3.textContent = p.name;
+
+  var pr = document.createElement("div");
+  pr.style.cssText = "font-weight:700;font-size:1.1rem;margin:6px 0;";
+  pr.textContent = money(p.priceRMB);
+
+  var desc = document.createElement("p");
+  desc.style.cssText = "font-size:0.85rem;color:#444;white-space:pre-line;margin-bottom:10px;";
+  desc.textContent = p.desc;
+
+  var cWrap = document.createElement("div");
+  cWrap.innerHTML = "<strong>Màu sắc:</strong>";
+  var cChips = document.createElement("div");
+  cChips.className = "chips";
   p.colors.forEach(function(c, i) {
     var b = document.createElement("button");
     b.className = i === 0 ? "chip active" : "chip";
     b.textContent = c;
     b.onclick = function() {
       selColor = c;
-      document.querySelectorAll("#ch-color .chip").forEach(function(x) { x.className = "chip"; });
+      cChips.querySelectorAll(".chip").forEach(function(x) { x.className = "chip"; });
       b.className = "chip active";
     };
-    document.getElementById("ch-color").appendChild(b);
+    cChips.appendChild(b);
   });
+  cWrap.appendChild(cChips);
 
+  var sWrap = document.createElement("div");
+  sWrap.innerHTML = "<strong>Kích cỡ:</strong>";
+  var sChips = document.createElement("div");
+  sChips.className = "chips";
   p.sizes.forEach(function(s, i) {
     var b = document.createElement("button");
     b.className = i === 0 ? "chip active" : "chip";
     b.textContent = s;
     b.onclick = function() {
       selSize = s;
-      document.querySelectorAll("#ch-size .chip").forEach(function(x) { x.className = "chip"; });
+      sChips.querySelectorAll(".chip").forEach(function(x) { x.className = "chip"; });
       b.className = "chip active";
     };
-    document.getElementById("ch-size").appendChild(b);
+    sChips.appendChild(b);
   });
+  sWrap.appendChild(sChips);
 
-  document.getElementById("btn-add-cart").onclick = function() {
+  var link = document.createElement("a");
+  link.href = p.link;
+  link.target = "_blank";
+  link.className = "btn-outline";
+  link.textContent = "Xem ảnh gốc";
+
+  var addBtn = document.createElement("button");
+  addBtn.className = "btn-full";
+  addBtn.textContent = "Thêm vào giỏ";
+  addBtn.onclick = function() {
     cart.push({ name: p.name, priceRMB: p.priceRMB, color: selColor, size: selSize });
     document.getElementById("cart-num").textContent = cart.length;
     closeM("m-detail");
     openCart();
   };
+
+  box.appendChild(img);
+  box.appendChild(h3);
+  box.appendChild(pr);
+  box.appendChild(desc);
+  box.appendChild(cWrap);
+  box.appendChild(sWrap);
+  box.appendChild(link);
+  box.appendChild(addBtn);
+
   document.getElementById("m-detail").classList.add("open");
 }
 
@@ -122,7 +200,11 @@ function openCart() {
       var del = document.createElement("button");
       del.textContent = "Xóa";
       del.style.cssText = "background:none;border:none;color:#999;";
-      del.onclick = function() { cart.splice(idx, 1); document.getElementById("cart-num").textContent = cart.length; openCart(); };
+      del.onclick = function() {
+        cart.splice(idx, 1);
+        document.getElementById("cart-num").textContent = cart.length;
+        openCart();
+      };
       r.appendChild(del);
       list.appendChild(r);
     });
@@ -140,7 +222,9 @@ function checkout() {
   }).join("\n");
   var full = "ĐƠN HÀNG HDSTUDIO122 ORDER®\n" + txt + "\nTổng cộng: " + money(sum);
   savedOrders.unshift(full);
-  localStorage.setItem("hd_orders", JSON.stringify(savedOrders));
+  try {
+    localStorage.setItem("hd_orders", JSON.stringify(savedOrders));
+  } catch (e) {}
   if (navigator.clipboard) navigator.clipboard.writeText(full);
   alert("Đã tạo đơn & sao chép nội dung! Bấm OK để gửi tin nhắn cho shop.");
   window.open(CONTACT, "_blank");
@@ -162,5 +246,9 @@ function openInfo(t) {
   document.getElementById("m-info").classList.add("open");
 }
 
-function closeM(id) { document.getElementById(id).classList.remove("open"); }
+function closeM(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.remove("open");
+}
+
 render();
