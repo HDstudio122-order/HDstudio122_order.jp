@@ -10,7 +10,7 @@ var PRODUCTS = new Array(
     sizes: new Array("Size 1", "Size 2", "Size 3", "Size 4", "Size 5", "Size 6"),
     desc: "• Vải bóng Longue Saison, mũ tháo rời.\n• Ngực/Dài: S1(108/64) S2(112/66) S3(116/68) S4(120/70) S5(124/72) S6(128/74)",
     link: "https://wecatalog.cn",
-    image: "1798819654260.jpg"
+    image: "1798819654260.jpg"image: "1798819654560.jpg"
   },
   {
     id: "sp2",
