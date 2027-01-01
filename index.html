@@ -1,306 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HDSTUDIO122 ORDER®</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://googleapis.com');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ffffff;
+      color: #111111;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-white text-black antialiased">
 
-* {
-  box-sizing: border-box;
-}
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button id="btn-open-menu" type="button" class="p-1.5 -ml-1.5 text-black focus:outline-none" aria-label="Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#" onclick="filterCategory('ALL'); return false;" class="font-extrabold tracking-tight leading-none text-[13px] sm:text-base uppercase">
+          HDSTUDIO122<br class="sm:hidden" /> ORDER<sup class="text-[9px] font-bold">®</sup>
+        </a>
+      </div>
 
-.store-header {
-  height: 82px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 0 5%;
-  background: #fff;
-  color: #111;
-  border-bottom: 1px solid #111;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
+      <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium">
+        <div class="relative">
+          <select id="currency-select" onchange="changeCurrency(this.value)" class="appearance-none bg-transparent pr-4 py-1 font-semibold text-black focus:outline-none cursor-pointer">
+            <option value="VND">₫ VND</option>
+            <option value="JPY">¥ JPY</option>
+            <option value="USD">$ USD</option>
+          </select>
+          <span class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[10px]">⌄</span>
+        </div>
 
-.header-icon {
-  border: 0;
-  background: none;
-  font-size: 27px;
-  color: #111;
-  padding: 5px;
-}
+        <button id="btn-toggle-search" type="button" class="p-1 text-black focus:outline-none" aria-label="Tìm kiếm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
 
-.store-logo {
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -1.5px;
-  line-height: .9;
-  color: #111;
-  display: flex;
-  flex-direction: column;
-}
+        <button id="btn-open-cart" type="button" class="font-semibold whitespace-nowrap focus:outline-none">
+          Giỏ hàng (<span id="cart-count">0</span>)
+        </button>
+      </div>
+    </div>
 
-.store-logo strong {
-  font-size: 22px;
-}
+    <div id="search-bar" class="hidden border-t border-gray-200 bg-gray-50 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center gap-2">
+        <input id="search-input" type="text" oninput="renderProducts()" placeholder="Tìm tên áo, mã sản phẩm (VD: 403233)..." class="w-full bg-white border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-black" />
+        <button type="button" onclick="clearSearch()" class="text-xs font-semibold px-3 py-2 bg-black text-white">Xóa</button>
+      </div>
+    </div>
+  </header>
 
-.store-logo small {
-  font-size: 8px;
-  letter-spacing: 3px;
-  margin-top: 5px;
-}
+  <!-- MENU DANH MỤC -->
+  <div id="menu-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="menu-backdrop" class="fixed inset-0 bg-black/40"></div>
+    <div class="relative w-full max-w-sm bg-white h-full overflow-y-auto shadow-xl flex flex-col">
+      <div class="px-4 h-14 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div class="flex items-center gap-3">
+          <button id="btn-close-menu" type="button" class="p-1 -ml-1 text-black">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <span class="font-extrabold tracking-tight leading-none text-[13px] uppercase">
+            HDSTUDIO122<br />ORDER<sup class="text-[9px]">®</sup>
+          </span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <span id="menu-currency-label">₫ VND</span>
+          <button type="button" onclick="closeMenu(); openCart();" class="font-semibold">
+            Giỏ hàng (<span id="menu-cart-count">0</span>)
+          </button>
+        </div>
+      </div>
+      <nav id="category-list" class="divide-y divide-gray-200 text-sm font-bold uppercase tracking-wide"></nav>
+    </div>
+  </div>
 
-.currency-select {
-  border: 0;
-  background: white;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 8px;
-}
+  <!-- LƯỚI SẢN PHẨM -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5">
+    <div class="flex items-center justify-between mb-4">
+      <h1 id="current-category-title" class="text-sm sm:text-base font-extrabold uppercase tracking-wide">
+        TẤT CẢ SẢN PHẨM
+      </h1>
+      <span id="product-total-label" class="text-xs text-gray-500">0 sản phẩm</span>
+    </div>
+    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8"></div>
+  </main>
 
-.cart-button {
-  border: 0;
-  background: none;
-  color: #111;
-  font-size: 13px;
-  white-space: nowrap;
-}
+  <!-- MODAL CHI TIẾT SẢN PHẨM -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
+    <div onclick="closeProductModal()" class="fixed inset-0 bg-black/50"></div>
+    <div class="relative bg-white w-full max-w-2xl max-h-[92vh] overflow-y-auto z-10 p-4 sm:p-6 shadow-2xl">
+      <button type="button" onclick="closeProductModal()" class="absolute top-3 right-3 p-2 bg-gray-100 hover:bg-gray-200 rounded-full z-20">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="modal-content" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+    </div>
+  </div>
 
-.mobile-menu {
-  position: fixed;
-  top: 82px;
-  left: 0;
-  width: 100%;
-  background: white;
-  z-index: 99;
-  padding: 20px;
-  box-shadow: 0 5px 15px #0002;
-}
+  <!-- GIỎ HÀNG -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden flex justify-end">
+    <div onclick="closeCart()" class="fixed inset-0 bg-black/40"></div>
+    <div class="relative w-full max-w-md bg-white h-full flex flex-col z-10 shadow-2xl">
+      <div class="px-4 h-14 border-b border-gray-200 flex items-center justify-between">
+        <h2 class="font-extrabold text-sm uppercase tracking-wide">Giỏ hàng của bạn</h2>
+        <button type="button" onclick="closeCart()" class="p-1 text-black">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto p-4 divide-y divide-gray-200"></div>
+      <div class="border-t border-gray-200 p-4 bg-gray-50 space-y-3">
+        <div class="flex justify-between items-center font-bold text-base">
+          <span>TỔNG CỘNG:</span>
+          <span id="cart-total-price">0 ₫</span>
+        </div>
+        <button type="button" onclick="copyOrderText()" class="w-full py-3.5 bg-black text-white font-bold text-xs uppercase tracking-wider hover:bg-gray-800">
+          Copy thông tin đơn hàng để gửi shop
+        </button>
+        <p id="copy-status" class="text-center text-xs text-green-600 font-medium hidden">
+          ✓ Đã copy đơn hàng! Hãy dán vào tin nhắn cho shop.
+        </p>
+      </div>
+    </div>
+  </div>
 
-.mobile-menu a {
-  display: block;
-  padding: 16px 5px;
-  border-bottom: 1px solid #eee;
-  color: #111;
-}
+  <script>
+    const RATES = {
+      VND: { rate: 4000},
+      JPY: { rate: 25 }
+    
+    };
+    let currentCurrency = 'VND';
 
-.store-hero {
-  background: #000;
-  color: white;
-  padding: 75px 4.5% 50px;
-}
+    const CATEGORIES = [
+      { id: 'ALL', name: 'TẤT CẢ SẢN PHẨM', sub: [] },
+      { id: 'ÁO PHAO', name: 'ÁO PHAO', sub: ['Áo phao dáng ngắn', 'Áo phao dáng dài', 'Áo gile phao'] },
+      { id: 'PHỤ KIỆN', name: 'PHỤ KIỆN', sub: ['Mũ / Nón', 'Túi xách', 'Khăn & Tất'] },
+      { id: 'JACKET', name: 'JACKET', sub: ['Áo khoác gió', 'Áo khoác da / dạ'] },
+      { id: 'HOODIE', name: 'HOODIE', sub: ['Hoodie chui đầu', 'Zip Hoodie'] },
+      { id: 'CARDIGAN', name: 'CARDIGAN', sub: ['Cardigan len', 'Cardigan dệt kim'] },
+      { id: 'QUẦN SUÔNG', name: 'QUẦN SUÔNG', sub: [] },
+      { id: 'PASS ĐỒ', name: 'PASS ĐỒ', sub: [] },
+      { id: 'SWEATER', name: 'SWEATER', sub: ['Sweater nỉ', 'Sweater len'] },
+      { id: 'SPORT', name: 'SPORT', sub: ['Áo đấu / Jersey', 'Bộ thể thao'] }
+    ];
 
-.hero-content {
-  max-width: 900px;
-}
+    const PRODUCTS = [
+      {
+        id: '403233',
+        code: '403233',
+        name: 'Áo Phao Dáng Ngắn Mũ Tháo Rời Viền 3 Màu',
+        category: 'ÁO PHAO',
+        priceRMB: 400,
+        image: '1798819654260.jpg',
+        fallbackImage: 'https://unsplash.com',
+        colors: ['Navy Blue', 'Cream White', 'Glossy Black'],
+        sizes: ['Size 1', 'Size 2', 'Size 3', 'Size 4', 'Size 5', 'Size 6'],
+        note: 'Mũ có thể tháo rời, viền phối 3 màu đặc trưng. Hàng order 7-12 ngày.'
+      }
+    ];
 
-.hero-label {
-  display: block;
-  color: #aaa;
-  letter-spacing: 3px;
-  font-size: 11px;
-  margin-bottom: 35px;
-}
+    let selectedCategory = 'ALL';
+    let cart = JSON.parse(localStorage.getItem('hdstudio_cart') || '[]');
+    let activeProduct = null;
+    let selectedColor = '';
+    let selectedSize = '';
 
-.hero-content h1 {
-  font-size: clamp(43px, 7vw, 82px);
-  font-weight: 900;
-  letter-spacing: -3px;
-  line-height: .95;
-  margin: 0 0 35px;
-}
+    function formatPrice(priceRMB) {
+      const raw = priceRMB * RATES[currentCurrency].rate;
+      if (currentCurrency === 'VND') {
+        return (Math.round(raw / 1000) * 1000).toLocaleString('vi-VN') + ' ₫';
+      } else if (currentCurrency === 'JPY') {
+        return '¥' + (Math.round(raw / 10) * 10).toLocaleString('ja-JP');
+      } else {
+        return '$' + raw.toFixed(2);
+      }
+    }
 
-.hero-promotions {
-  max-width: 600px;
-}
-
-.hero-promotions p {
-  font-size: 18px;
-  line-height: 1.6;
-  margin: 15px 0;
-  color: #eee;
-}
-
-.hero-button {
-  background: white;
-  color: #111;
-  border: 0;
-  padding: 19px 30px;
-  font-size: 15px;
-  font-weight: 700;
-  margin: 20px 0 30px;
-  transition: .2s;
-}
-
-.hero-button:hover {
-  background: #ccc;
-}
-
-.hero-product {
-  width: 100%;
-  max-width: 950px;
-  margin: 0 auto;
-}
-
-.hero-product img {
-  width: 100%;
-  display: block;
-  max-height: 650px;
-  object-fit: cover;
-  object-position: center;
-}
-
-.store-footer {
-  background: #000;
-  color: white;
-  padding: 75px 5% 40px;
-}
-
-.footer-logo {
-  font-size: 35px;
-  font-weight: 900;
-  line-height: .95;
-  letter-spacing: -1.5px;
-  margin-bottom: 60px;
-}
-
-.footer-logo small {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 4px;
-  margin-top: 12px;
-}
-
-.footer-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-  max-width: 700px;
-}
-
-.footer-columns h3,
-.footer-social h3 {
-  color: #999;
-  font-size: 14px;
-  letter-spacing: 2px;
-  margin-bottom: 20px;
-}
-
-.footer-columns a,
-.footer-social a {
-  display: block;
-  color: white;
-  text-decoration: underline;
-  font-size: 15px;
-  margin-bottom: 17px;
-  line-height: 1.5;
-}
-
-.footer-social {
-  margin-top: 55px;
-}
-
-.footer-bottom {
-  border-top: 1px solid #444;
-  padding-top: 25px;
-  margin-top: 55px;
-  color: #888;
-  font-size: 13px;
-}
-
-@media (min-width: 900px) {
-  .store-hero {
-    padding-left: 10%;
-    padding-right: 10%;
-  }
-
-  .hero-promotions p {
-    font-size: 20px;
-  }
-
-  .footer-columns {
-    gap: 100px;
-  }
-}
-
-@media (max-width: 600px) {
-  .store-header {
-    height: 65px;
-    padding: 0 12px;
-    gap: 9px;
-  }
-
-  .store-logo {
-    font-size: 17px;
-    letter-spacing: -1px;
-  }
-
-  .store-logo strong {
-    font-size: 19px;
-  }
-
-  .store-logo small {
-    font-size: 7px;
-    letter-spacing: 2px;
-  }
-
-  .currency-select {
-    font-size: 11px;
-    width: 75px;
-    padding: 5px 0;
-  }
-
-  .header-icon {
-    font-size: 22px;
-  }
-
-  .cart-button {
-    font-size: 11px;
-  }
-
-  .mobile-menu {
-    top: 65px;
-  }
-
-  .store-hero {
-    padding: 65px 20px 30px;
-  }
-
-  .hero-content h1 {
-    font-size: 42px;
-    letter-spacing: -2px;
-    margin-bottom: 32px;
-  }
-
-  .hero-promotions p {
-    font-size: 17px;
-    line-height: 1.55;
-    margin: 17px 0;
-  }
-
-  .hero-button {
-    padding: 17px 25px;
-    font-size: 14px;
-  }
-
-  .store-footer {
-    padding: 65px 20px 35px;
-  }
-
-  .footer-logo {
-    font-size: 30px;
-    margin-bottom: 55px;
-  }
-
-  .footer-columns {
-    gap: 25px;
-  }
-
-  .footer-columns h3,
-  .footer-social h3 {
-    font-size: 12px;
-    letter-spacing: 1.5px;
-  }
-
-  .footer-columns a,
-  .footer-social a {
-    font-size: 14px;
-  }
-}
+    function changeCurrency(val) {
+      currentCurrency = val;
+      document.getElementById('currency-select').value = val;
+      document.getElementById('menu-currency-label').textContent =
+        val === 'VND' ? '₫ VND' : val === 'JPY' ? '¥ JPY' : '$ USD';
+      renderProducts();
+      renderCart();
+      if (!document.getElementById('product-modal').classList.contains('hidden')) {
