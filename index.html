@@ -10,13 +10,11 @@
         a { text-decoration: none; color: inherit; }
         button { cursor: pointer; font-family: inherit; }
 
-        /* Top Bar & Header */
         .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #eee; font-size: 0.85rem; }
         .top-nav-links { display: flex; gap: 16px; color: #555; }
         .top-nav-links button { background: none; border: none; color: #555; font-size: 0.85rem; }
-        .top-nav-links button:hover { color: #000; }
 
-        header { position: sticky; top: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); z-index: 100; border-bottom: 1px solid #eee; padding: 14px 20px; }
+        header { position: sticky; top: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); z-index: 100; border-bottom: 1px solid #eee; padding: 14px 20px; }
         .header-main { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
         .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 1.5px; }
         .brand sup { font-size: 0.65rem; }
@@ -25,47 +23,40 @@
         .currency-group { display: flex; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; }
         .curr-btn { background: #fff; border: none; padding: 6px 10px; font-size: 0.8rem; font-weight: 600; color: #555; }
         .curr-btn.active { background: #111; color: #fff; }
-
         .cart-trigger { background: #111; color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-size: 0.85rem; font-weight: 600; }
 
-        /* Search Bar */
         .search-bar { max-width: 1200px; margin: 16px auto 0; padding: 0 20px; display: flex; gap: 8px; }
         .search-input { flex: 1; padding: 10px 14px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem; outline: none; }
-        .search-input:focus { border-color: #111; }
         .clear-btn { padding: 0 14px; background: #f4f4f4; border: 1px solid #ddd; border-radius: 4px; font-size: 0.85rem; color: #444; }
 
-        /* Section Header */
         .main-container { max-width: 1200px; margin: 24px auto 60px; padding: 0 20px; }
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .section-header h2 { font-size: 1.2rem; font-weight: 700; }
         .view-all-btn { background: none; border: none; font-size: 0.85rem; text-decoration: underline; color: #555; }
 
-        /* Product Grid */
-        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
-        .product-card { border: 1px solid #eee; border-radius: 6px; overflow: hidden; transition: 0.2s; background: #fff; cursor: pointer; display: flex; flex-direction: column; }
-        .product-card:hover { border-color: #111; transform: translateY(-2px); }
-        .img-wrap { width: 100%; aspect-ratio: 3/4; background: #f5f5f5; overflow: hidden; position: relative; }
-        .img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .code-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 3px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .product-card { border: 1px solid #eee; border-radius: 6px; overflow: hidden; background: #fff; cursor: pointer; display: flex; flex-direction: column; }
+        .img-wrap { width: 100%; aspect-ratio: 3/4; background: #f5f5f5; position: relative; }
+        .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .code-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.8); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 3px; }
         .card-info { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .card-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
         .card-price { font-size: 1rem; font-weight: 700; color: #111; }
         .card-sub { font-size: 0.78rem; color: #777; margin-top: 4px; }
 
-        /* Modal Chi tiết sản phẩm & Thông tin */
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; align-items: center; justify-content: center; padding: 15px; }
         .modal-backdrop.open { display: flex; }
         .modal-box { background: #fff; width: 100%; max-width: 720px; max-height: 90vh; border-radius: 8px; overflow-y: auto; position: relative; padding: 20px; }
-        .modal-close { position: absolute; top: 14px; right: 16px; background: #f2f2f2; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; font-weight: bold; }
+        .modal-close { position: absolute; top: 12px; right: 14px; background: #f2f2f2; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; font-weight: bold; }
 
         .detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
         @media (max-width: 640px) { .detail-layout { grid-template-columns: 1fr; } }
         .detail-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 6px; background: #f5f5f5; }
-        .detail-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; padding-right: 30px; }
-        .detail-price { font-size: 1.25rem; font-weight: 800; margin-bottom: 14px; }
+        .detail-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; padding-right: 30px; }
+        .detail-price { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; }
         .detail-desc { font-size: 0.85rem; color: #444; background: #f9f9f9; padding: 10px; border-radius: 6px; margin-bottom: 14px; white-space: pre-line; }
 
-        .option-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: #333; }
+        .option-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
         .option-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
         .chip { padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; background: #fff; font-size: 0.82rem; }
         .chip.selected { background: #111; color: #fff; border-color: #111; }
@@ -74,7 +65,6 @@
         .btn-outline { padding: 11px; border: 1px solid #111; background: #fff; color: #111; border-radius: 4px; font-weight: 600; font-size: 0.85rem; text-align: center; }
         .btn-solid { padding: 11px; border: none; background: #111; color: #fff; border-radius: 4px; font-weight: 600; font-size: 0.85rem; }
 
-        /* Cart Drawer */
         .cart-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 400; }
         .cart-backdrop.open { display: block; }
         .cart-drawer { position: fixed; top: 0; right: -100%; width: 100%; max-width: 380px; height: 100%; background: #fff; z-index: 401; display: flex; flex-direction: column; transition: right 0.25s ease; }
@@ -86,7 +76,6 @@
         .cart-total-row { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
         .btn-copy-order { width: 100%; padding: 13px; background: #111; color: #fff; border: none; border-radius: 4px; font-weight: 700; font-size: 0.9rem; }
 
-        /* Footer */
         footer { border-top: 1px solid #eee; padding: 24px 20px; text-align: center; font-size: 0.85rem; color: #555; }
         .footer-links { display: flex; justify-content: center; gap: 18px; margin-top: 10px; flex-wrap: wrap; }
         .footer-links button, .footer-links a { background: none; border: none; color: #111; font-weight: 600; font-size: 0.85rem; }
@@ -97,10 +86,10 @@
     <div class="top-nav">
         <div class="top-nav-links">
             <a href="#products">Sản phẩm</a>
-            <button onclick="openInfoModal('about')">Giới thiệu</button>
-            <button onclick="openInfoModal('rate')">Tỷ giá</button>
+            <button type="button" onclick="openInfoModal('about')">Giới thiệu</button>
+            <button type="button" onclick="openInfoModal('rate')">Tỷ giá</button>
         </div>
-        <div style="color:#888; font-size:0.78rem;">ORDER AUTHENTIC & SELECTED</div>
+        <div style="color:#888; font-size:0.75rem;">ORDER SELECTED</div>
     </div>
 
     <header>
@@ -108,24 +97,24 @@
             <a href="#" class="brand">HDSTUDIO122 ORDER<sup>®</sup></a>
             <div class="controls">
                 <div class="currency-group">
-                    <button class="curr-btn active" id="btn-JPY" onclick="setCurrency('JPY')">¥ JPY</button>
-                    <button class="curr-btn" id="btn-VND" onclick="setCurrency('VND')">₫ VND</button>
-                    <button class="curr-btn" id="btn-RMB" onclick="setCurrency('RMB')">tệ</button>
+                    <button type="button" class="curr-btn active" id="btn-JPY" onclick="setCurrency('JPY')">¥ JPY</button>
+                    <button type="button" class="curr-btn" id="btn-VND" onclick="setCurrency('VND')">₫ VND</button>
+                    <button type="button" class="curr-btn" id="btn-RMB" onclick="setCurrency('RMB')">tệ</button>
                 </div>
-                <button class="cart-trigger" onclick="toggleCart(true)">Giỏ hàng (<span id="cart-count">0</span>)</button>
+                <button type="button" class="cart-trigger" onclick="toggleCart(true)">Giỏ hàng (<span id="cart-count">0</span>)</button>
             </div>
         </div>
     </header>
 
     <div class="search-bar">
         <input type="text" id="search-input" class="search-input" placeholder="Tìm tên áo, mã số (ví dụ: 403233, Mayaf...)" oninput="filterProducts()">
-        <button class="clear-btn" onclick="clearSearch()">Xóa tìm kiếm</button>
+        <button type="button" class="clear-btn" onclick="clearSearch()">Xóa tìm kiếm</button>
     </div>
 
     <main class="main-container" id="products">
         <div class="section-header">
             <h2>Mới về</h2>
-            <button class="view-all-btn" onclick="clearSearch()">Xem tất cả</button>
+            <button type="button" class="view-all-btn" onclick="clearSearch()">Xem tất cả</button>
         </div>
         <div class="product-grid" id="product-grid"></div>
     </main>
@@ -133,13 +122,20 @@
     <footer>
         <div><strong>© 2027 HDSTUDIO122 ORDER®</strong></div>
         <div class="footer-links">
-            <button onclick="openInfoModal('about')">Giới thiệu</button>
-            <button onclick="openInfoModal('rate')">Tỷ giá</button>
+            <button type="button" onclick="openInfoModal('about')">Giới thiệu</button>
+            <button type="button" onclick="openInfoModal('rate')">Tỷ giá</button>
             <a id="footer-contact-link" href="https://line.me" target="_blank">Liên hệ đặt hàng / Gửi Bill</a>
         </div>
     </footer>
 
-    <!-- Modal Chi Tiết Sản Phẩm -->
     <div class="modal-backdrop" id="product-modal" onclick="closeModalOnBg(event, 'product-modal')">
         <div class="modal-box">
-            <button class="modal-close" onclick="closeModal('product-modal')">✕</button>
+            <button type="button" class="modal-close" onclick="closeModal('product-modal')">✕</button>
+            <div class="detail-layout" id="detail-content"></div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="info-modal" onclick="closeModalOnBg(event, 'info-modal')">
+        <div class="modal-box" style="max-width:480px;">
+            <button type="button" class="modal-close" onclick="closeModal('info-modal')">✕</button>
+            <h3 id="info-modal-title" style="margin-bottom:12px;"></h3>
